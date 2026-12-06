@@ -6,7 +6,8 @@
 <title>NEXA AI — Vários modelos de IA em um só lugar</title>
 <meta name="description" content="NEXA AI: converse com diferentes modelos de inteligência artificial, compare e escolha o melhor para cada tarefa. Fase 1: chat com Gemini e Groq.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --roxo-900:#14092b; --roxo-800:#1d1038; --roxo-700:#2a1650; --roxo-600:#3b1f6e;
@@ -21,6 +22,8 @@ header{position:sticky;top:0;z-index:10;background:rgba(20,9,43,.96);border-bott
 .topo{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:.5px;text-decoration:none;color:var(--texto)}
 .logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--violeta-claro),var(--ciano));display:flex;align-items:center;justify-content:center;color:#14092b;font-weight:900;font-size:18px}
+.logo img.mark{object-fit:cover;padding:0}
+.logo-hero{width:min(320px,82vw);border-radius:18px;display:block;margin:6px auto 14px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .logo small{font-size:10px;color:var(--ciano);letter-spacing:2px;display:block;line-height:1}
 nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
 nav button{background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
@@ -75,7 +78,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 <body>
 <header>
   <div class="topo">
-    <a class="logo" href="#" onclick="mostrar('inicio');return false;"><span class="mark">N</span><span>NEXA AI<small>FASE 1</small></span></a>
+    <a class="logo" href="#" onclick="mostrar('inicio');return false;"><img class="mark" src="icon-192.png" alt="NEXA AI"><span>NEXA AI<small>FASE 1</small></span></a>
     <nav>
       <button data-nav="inicio" class="ativo" onclick="mostrar('inicio')">Início</button>
       <button data-nav="chat" onclick="mostrar('chat')">Chat</button>
@@ -90,6 +93,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 
 <!-- ============ INÍCIO ============ -->
 <section id="inicio" class="ativa">
+  <img src="logo.jpg" alt="NEXA AI — Uma plataforma. Várias inteligências." class="logo-hero">
   <h1>Vários modelos de IA.<br>Um só lugar.</h1>
   <p class="muted">A NEXA AI conecta diferentes modelos de inteligência artificial, compara e escolhe o melhor para cada tarefa — sem você precisar assinar vários serviços.</p>
   <div class="linha">
