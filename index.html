@@ -99,6 +99,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <div class="linha">
     <button class="btn" onclick="irParaChat()">Começar a conversar</button>
     <button class="btn secundario" onclick="mostrar('provedores')">Ver provedores</button>
+    <a class="btn secundario" href="#como-usar">Como usar</a>
   </div>
   <div class="alerta ciano" id="avisoChave"></div>
 
@@ -110,12 +111,17 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
     <div class="card"><h3>🔒 SEGURANÇA</h3><p>Login real, chaves protegidas no servidor e limite de uso por conta. Nada de simulação: se a IA não estiver configurada, o site avisa.</p></div>
   </div>
 
-  <h2>Como funciona (Fase 1)</h2>
+  <h2 id="como-usar">Como usar a NEXA AI</h2>
   <div class="card">
-    <div class="passo"><b>1</b><div><strong>Crie sua conta</strong> — cadastro gratuito com e-mail e senha. Confirme o e-mail que chegar na sua caixa de entrada.</div></div>
-    <div class="passo"><b>2</b><div><strong>Abra o chat</strong> — escolha a tarefa (ou deixe no automático) e o modelo (Automático, Gemini, Groq ou Hugging Face).</div></div>
-    <div class="passo"><b>3</b><div><strong>Receba a resposta</strong> — cada resposta mostra qual modelo respondeu. O histórico fica salvo neste navegador.</div></div>
+    <div class="passo"><b>1</b><div><strong>Crie sua conta grátis</strong> — com e-mail e senha, ou entre com o Google. Depois, confirme o e-mail que chegar na sua caixa de entrada.</div></div>
+    <div class="passo"><b>2</b><div><strong>Faça login</strong> — com o e-mail e a senha que você criou (ou com o Google).</div></div>
+    <div class="passo"><b>3</b><div><strong>Abra o Chat</strong> — no menu, toque em "Chat".</div></div>
+    <div class="passo"><b>4</b><div><strong>Escolha a tarefa e o modelo</strong> — tarefa: Automático, Pergunta, Texto, Código ou Ideia. Modelo: Automático, Gemini, Groq ou Hugging Face. Pode deixar tudo no automático.</div></div>
+    <div class="passo"><b>5</b><div><strong>Digite sua pergunta</strong> e toque em "Enviar".</div></div>
+    <div class="passo"><b>6</b><div><strong>Leia a resposta</strong> — abaixo de cada resposta aparece qual provedor e modelo respondeu. O histórico fica salvo neste navegador.</div></div>
+    <div class="passo"><b>7</b><div><strong>Acompanhe os provedores</strong> — na aba "Provedores" você vê se o Gemini, a Groq e o Hugging Face estão conectados. E lembre: no plano Free são <strong>10 perguntas por dia</strong>.</div></div>
   </div>
+  <div class="alerta amarelo"><strong>Atenção ao Hugging Face:</strong> a conta gratuita do Hugging Face não inclui créditos — ele só responde com créditos comprados ou com o PRO (US$ 9/mês). Sem créditos, o chat usa o Gemini e a Groq, que são gratuitos.</div>
 
   <h2>O que vem nas próximas fases</h2>
   <p class="muted">Comparação lado a lado entre modelos (VERIFY), memória de contexto controlada por você (MEMORY), otimização de custos (OPTIMIZER), planos pagos (PLANOS) e aplicativos móveis. Nada disso existe ainda — esta página só anuncia o que já está no ar ou o que está claramente marcado como "em breve".</p>
