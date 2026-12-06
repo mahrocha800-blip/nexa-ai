@@ -5,6 +5,11 @@
 // Outros provedores (OpenAI, Anthropic etc.) NÃO aparecem aqui:
 // no site eles são mostrados como "em breve", sem fingir
 // integração.
+// ATENÇÃO (Hugging Face): o estado "conectado" confirma só que
+// o token HF_TOKEN é válido. Gerar texto gasta créditos de
+// Inference Providers, e conta gratuita não inclui créditos —
+// sem créditos comprados ou PRO, o chat devolve 402. Por isso
+// o Hugging Face traz também um "aviso" explicando isso.
 import { verificarProvedor } from "./_lib.js";
 
 export const maxDuration = 30;
@@ -22,9 +27,10 @@ export default async function handler(req, res) {
     return res.status(200).json(__cache.dados);
   }
 
-  const [gemini, groq] = await Promise.all([
+  const [gemini, groq, huggingface] = await Promise.all([
     verificarProvedor("gemini"),
     verificarProvedor("groq"),
+    verificarProvedor("huggingface"),
   ]);
 
   const dados = {
@@ -53,6 +59,20 @@ export default async function handler(req, res) {
           : groq.conectado
             ? "conectado"
             : "chave inválida ou fora do ar",
+      },
+      {
+        id: "huggingface",
+        nome: "Hugging Face",
+        modelo: "meta-llama/Meta-Llama-3.1-8B-Instruct (rota mais barata)",
+        configurado: huggingface.configurado,
+        conectado: huggingface.conectado,
+        estado: !huggingface.configurado
+          ? "não configurado"
+          : huggingface.conectado
+            ? "conectado"
+            : "token inválido ou fora do ar",
+        aviso:
+          "Conta gratuita do Hugging Face não inclui créditos de Inference Providers: gerar texto só funciona com créditos comprados ou com o PRO (US$ 9/mês, inclui US$ 2 de créditos). O estado acima confirma só que o token é válido.",
       },
     ],
   };

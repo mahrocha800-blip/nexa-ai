@@ -8,12 +8,13 @@
 //    válido, o chat não responde.
 // 2. Limite de uso (rate limiting) por IP e por conta, em memória.
 // 3. fetch com retry e backoff exponencial.
-// 4. gerarTextoIA(): Gemini primeiro, Groq como reserva.
+// 4. gerarTextoIA(): Gemini primeiro, Groq como reserva e
+//    Hugging Face como terceira opção (Fase 2, MULTI-AI).
 //
 // SEGURANÇA:
-// - As chaves GEMINI_API_KEY e GROQ_API_KEY são lidas de
-//   process.env (variáveis de ambiente na Vercel). NUNCA escreva
-//   o valor de nenhuma chave neste arquivo.
+// - As chaves GEMINI_API_KEY, GROQ_API_KEY e HF_TOKEN são
+//   lidas de process.env (variáveis de ambiente na Vercel).
+//   NUNCA escreva o valor de nenhuma chave neste arquivo.
 // - A chave anon do Supabase abaixo é pública por projeto do
 //   Supabase (ela vai no frontend de qualquer jeito e só permite
 //   o que as políticas RLS deixam). A chave service_role NUNCA
@@ -21,11 +22,24 @@
 // - Arquivo com "_" no nome NÃO vira função na Vercel: é só um
 //   módulo importado por api/chat.js e api/status.js.
 //
-// LIMITAÇÃO HONESTA (Fase 1):
+// LIMITAÇÃO HONESTA (Fase 1 + Hugging Face):
 // - Os limites são em memória por instância do servidor.
 // - O plano de todos os usuários na Fase 1 é "free" (10
 //   perguntas/dia). Os planos Start/Pro/Business ainda não
 //   existem — a área de planos do site é apenas informativa.
+// - HUGGING FACE NÃO É GRATUITO NA PRÁTICA: a página oficial
+//   de preços do Hugging Face (consultada em 2026-12-06,
+//   huggingface.co/docs/inference-providers/pricing) diz que
+//   contas GRATUITAS recebem "None" (nenhum) crédito mensal
+//   de Inference Providers — para usar, é preciso comprar
+//   créditos ou assinar o PRO (US$ 9/mês, inclui US$ 2 de
+//   créditos/mês). Sem créditos, as chamadas devolvem HTTP
+//   402. O token HF_TOKEN sozinho NÃO basta. Por isso o
+//   Hugging Face é a ÚLTIMA opção da ordem de tentativa, e o
+//   código trata o 402 com mensagem clara em vez de simular
+//   resposta. Versões antigas da documentação citavam
+//   US$ 0,10/mês para contas gratuitas — esse crédito foi
+//   removido no outono de 2026.
 // ============================================================
 import crypto from "node:crypto";
 
@@ -216,7 +230,8 @@ export async function fetchComRetry(
 }
 
 // ------------------------------------------------------------
-// IA com fallback: Gemini primeiro, Groq como reserva.
+// IA com fallback: Gemini primeiro, Groq como reserva e
+// Hugging Face como terceira opção (Fase 2, MULTI-AI).
 //
 // REGRAS:
 // - 429 da Gemini (cota esgotada) NÃO é repetido: repetir
@@ -230,10 +245,31 @@ export async function fetchComRetry(
 //   OpenAI-compatível da Groq). O modelo "llama-3.3-70b-versatile"
 //   passou a ser só Enterprise e devolve 404 no plano gratuito —
 //   não usar.
+// - Hugging Face (Inference Providers, endpoint OpenAI-
+//   compatível https://router.huggingface.co/v1/chat/completions,
+//   doc oficial: huggingface.co/docs/inference-providers):
+//   modelo meta-llama/Meta-Llama-3.1-8B-Instruct com a política
+//   ":cheapest" (o roteador escolhe o provedor mais barato
+//   para o modelo). Modelo confirmado na lista pública do
+//   roteador em 2026-12-06 (GET /v1/models, 102 modelos).
+//   O token é HF_TOKEN (fine-grained, com a permissão
+//   "Make calls to Inference Providers").
+//   ATENÇÃO AO CUSTO: conta gratuita do Hugging Face NÃO
+//   inclui créditos de Inference Providers (página oficial
+//   de preços, 2026-12-06) — sem créditos comprados ou PRO,
+//   as chamadas devolvem 402. Por isso o HF é a última opção
+//   da ordem de tentativa, depois de Gemini e Groq, que têm
+//   plano gratuito de verdade.
 // ------------------------------------------------------------
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODELOS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 export const GEMINI_MODELO = "gemini-flash-latest";
+const HF_URL = "https://router.huggingface.co/v1/chat/completions";
+// Modelo base exibido ao usuário (sem o sufixo de política).
+export const HF_MODELO = "meta-llama/Meta-Llama-3.1-8B-Instruct";
+// Modelo enviado ao roteador: ":cheapest" escolhe o provedor
+// mais barato para o modelo (menor gasto de créditos).
+const HF_MODELO_REQUISICAO = HF_MODELO + ":cheapest";
 
 function extrairTextoGemini(dados) {
   return (
@@ -329,13 +365,63 @@ async function chamarGroq(instrucaoSistema, promptUsuario) {
   return { ok: false, status: ultimoStatus };
 }
 
+// Uma chamada ao Hugging Face (Inference Providers, terceira
+// opção). Endpoint OpenAI-compatível do roteador. Devolve
+// { ok, texto, modelo } ou { ok: false, status, semChave,
+// semCreditos } — semCreditos é o HTTP 402: a conta não tem
+// créditos de Inference Providers (conta gratuita não inclui
+// créditos; precisa comprar créditos ou assinar o PRO).
+async function chamarHF(instrucaoSistema, promptUsuario) {
+  const chave = process.env.HF_TOKEN;
+  if (!chave) return { ok: false, semChave: true };
+  try {
+    const resposta = await fetchComRetry(
+      HF_URL,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + chave,
+        },
+        body: JSON.stringify({
+          model: HF_MODELO_REQUISICAO,
+          messages: [
+            { role: "system", content: instrucaoSistema },
+            { role: "user", content: promptUsuario },
+          ],
+          temperature: 0.3,
+          max_tokens: 2048,
+        }),
+      },
+      { tentativas: 2, atrasoInicialMs: 1000, timeoutMs: 25000, statusRepetiveis: [502, 503, 504] }
+    );
+    if (!resposta.ok) {
+      if (resposta.status === 402) {
+        return { ok: false, status: 402, semCreditos: true };
+      }
+      return { ok: false, status: resposta.status };
+    }
+    const dados = await resposta.json();
+    const texto = (dados.choices?.[0]?.message?.content || "").trim();
+    if (!texto) return { ok: false, status: 502 };
+    return { ok: true, texto, modelo: HF_MODELO };
+  } catch {
+    return { ok: false, status: 0 };
+  }
+}
+
 // Gera texto com a IA.
-// - modeloPreferido "gemini" ou "groq": tenta só esse provedor.
-// - modeloPreferido "automatico" (padrão): tenta a Gemini
-//   primeiro; se ela falhar por cota (429) ou erro do servidor
-//   (5xx), usa a Groq.
-// Devolve { texto, provedor, modelo } ou { erro, cotaEsgotada }.
-// "provedor" é "gemini" ou "groq" — quem respondeu de verdade.
+// - modeloPreferido "gemini", "groq" ou "huggingface": tenta só
+//   esse provedor.
+// - modeloPreferido "automatico" (padrão): tenta Gemini
+//   primeiro; se falhar, Groq; se falhar, Hugging Face.
+//   Ordem de custo: Gemini e Groq têm plano gratuito de
+//   verdade; o Hugging Face gasta créditos (ou PRO) e por
+//   isso é a última opção.
+// Devolve { texto, provedor, modelo } ou
+// { erro, cotaEsgotada }.
+// "provedor" é "gemini", "groq" ou "huggingface" — quem
+// respondeu de verdade.
 // Sem nenhuma chave configurada, devolve { erro: "sem-chave" }.
 export async function gerarTextoIA({
   instrucaoSistema,
@@ -344,8 +430,9 @@ export async function gerarTextoIA({
 }) {
   const chaveGemini = process.env.GEMINI_API_KEY;
   const chaveGroq = process.env.GROQ_API_KEY;
+  const chaveHF = process.env.HF_TOKEN;
 
-  if (!chaveGemini && !chaveGroq) {
+  if (!chaveGemini && !chaveGroq && !chaveHF) {
     return { erro: "sem-chave", cotaEsgotada: false };
   }
 
@@ -363,21 +450,37 @@ export async function gerarTextoIA({
     return { erro: "groq", status: q.status };
   };
 
+  const tentarHF = async () => {
+    const h = await chamarHF(instrucaoSistema, promptUsuario);
+    if (h.ok) return { texto: h.texto, provedor: "huggingface", modelo: h.modelo };
+    if (h.semChave) return { erro: "sem-chave-hf" };
+    if (h.semCreditos) return { erro: "hf-sem-creditos" };
+    return { erro: "huggingface", status: h.status };
+  };
+
   if (modeloPreferido === "gemini") return tentarGemini();
   if (modeloPreferido === "groq") return tentarGroq();
+  if (modeloPreferido === "huggingface") return tentarHF();
 
-  // Automático: Gemini primeiro, Groq como reserva.
+  // Automático: Gemini → Groq → Hugging Face.
   const g = await tentarGemini();
   if (g.texto) return g;
-  if (g.erro === "sem-chave-gemini") {
-    return tentarGroq();
-  }
-  const valeFallback = g.status === 429 || g.status >= 500 || g.status === 0;
-  if (!valeFallback) return g;
   const q = await tentarGroq();
   if (q.texto) return q;
-  // As duas falharam: informa se a causa foi cota esgotada.
-  return { erro: "ambas-falharam", cotaEsgotada: !!g.cotaEsgotada };
+  const h = await tentarHF();
+  if (h.texto) return h;
+  // Nenhum respondeu: devolve a causa mais útil para a mensagem.
+  if (h.erro === "hf-sem-creditos") {
+    return { erro: "hf-sem-creditos", cotaEsgotada: !!g.cotaEsgotada };
+  }
+  if (
+    g.erro === "sem-chave-gemini" &&
+    q.erro === "sem-chave-groq" &&
+    h.erro === "sem-chave-hf"
+  ) {
+    return { erro: "sem-chave", cotaEsgotada: false };
+  }
+  return { erro: "todas-falharam", cotaEsgotada: !!g.cotaEsgotada };
 }
 
 // ------------------------------------------------------------
@@ -385,6 +488,12 @@ export async function gerarTextoIA({
 // cota de geração de texto: lista os modelos disponíveis com
 // a chave configurada. Devolve { configurado, conectado }.
 // Sem chave: { configurado: false, conectado: false }.
+// ATENÇÃO (Hugging Face): a lista de modelos (GET /v1/models)
+// só confirma que o token é válido — ela NÃO gasta créditos
+// e NÃO prova que há créditos para gerar texto. Conta gratuita
+// não inclui créditos: as chamadas de chat devolvem 402 sem
+// créditos comprados ou PRO. O estado "conectado" do Hugging
+// Face significa "token válido", não "uso gratuito liberado".
 // ------------------------------------------------------------
 export async function verificarProvedor(nome) {
   if (nome === "gemini") {
@@ -408,6 +517,23 @@ export async function verificarProvedor(nome) {
     try {
       const r = await fetchComRetry(
         "https://api.groq.com/openai/v1/models",
+        { headers: { Authorization: "Bearer " + chave } },
+        { tentativas: 2, atrasoInicialMs: 500, timeoutMs: 10000, statusRepetiveis: [502, 503, 504] }
+      );
+      return { configurado: true, conectado: r.ok };
+    } catch {
+      return { configurado: true, conectado: false };
+    }
+  }
+  if (nome === "huggingface") {
+    const chave = process.env.HF_TOKEN;
+    if (!chave) return { configurado: false, conectado: false };
+    try {
+      // Lista pública de modelos do roteador: não gasta cota
+      // de geração e confirma que o token é válido (200) ou
+      // inválido (401). Não prova que há créditos para gerar.
+      const r = await fetchComRetry(
+        "https://router.huggingface.co/v1/models",
         { headers: { Authorization: "Bearer " + chave } },
         { tentativas: 2, atrasoInicialMs: 500, timeoutMs: 10000, statusRepetiveis: [502, 503, 504] }
       );

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NEXA AI — Vários modelos de IA em um só lugar</title>
-<meta name="description" content="NEXA AI: converse com diferentes modelos de inteligência artificial, compare e escolha o melhor para cada tarefa. Fase 1: chat com Gemini e Groq.">
+<meta name="description" content="NEXA AI: converse com diferentes modelos de inteligência artificial, compare e escolha o melhor para cada tarefa. Chat com Gemini, Groq e Hugging Face.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -105,7 +105,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <h2>O que é a NEXA AI?</h2>
   <div class="grade">
     <div class="card"><h3>🧠 NEXA BRAIN</h3><p>Orquestrador que entende a sua tarefa — pergunta, texto, código ou ideia — e escolhe o modelo mais adequado. Você também pode escolher o modelo manualmente.</p></div>
-    <div class="card"><h3>🔌 MULTI-AI</h3><p>Arquitetura para conectar vários provedores oficiais. Na Fase 1: Google Gemini e Groq, com o estado da conexão verificado de verdade.</p></div>
+    <div class="card"><h3>🔌 MULTI-AI</h3><p>Arquitetura para conectar vários provedores oficiais. Google Gemini, Groq e Hugging Face (Fase 2), com o estado da conexão verificado de verdade.</p></div>
     <div class="card"><h3>💰 OPTIMIZER</h3><p>Limites claros por plano e por dia, para ninguém gastar além do autorizado. O plano Free da Fase 1 permite 10 perguntas por dia.</p></div>
     <div class="card"><h3>🔒 SEGURANÇA</h3><p>Login real, chaves protegidas no servidor e limite de uso por conta. Nada de simulação: se a IA não estiver configurada, o site avisa.</p></div>
   </div>
@@ -113,7 +113,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <h2>Como funciona (Fase 1)</h2>
   <div class="card">
     <div class="passo"><b>1</b><div><strong>Crie sua conta</strong> — cadastro gratuito com e-mail e senha. Confirme o e-mail que chegar na sua caixa de entrada.</div></div>
-    <div class="passo"><b>2</b><div><strong>Abra o chat</strong> — escolha a tarefa (ou deixe no automático) e o modelo (Automático, Gemini ou Groq).</div></div>
+    <div class="passo"><b>2</b><div><strong>Abra o chat</strong> — escolha a tarefa (ou deixe no automático) e o modelo (Automático, Gemini, Groq ou Hugging Face).</div></div>
     <div class="passo"><b>3</b><div><strong>Receba a resposta</strong> — cada resposta mostra qual modelo respondeu. O histórico fica salvo neste navegador.</div></div>
   </div>
 
@@ -141,9 +141,10 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
       <div>
         <label for="selModelo">Modelo</label>
         <select id="selModelo">
-          <option value="automatico">Automático — Gemini, com Groq de reserva</option>
+          <option value="automatico">Automático — Gemini, com Groq e Hugging Face de reserva</option>
           <option value="gemini">Gemini (Google)</option>
           <option value="groq">Groq</option>
+          <option value="huggingface">Hugging Face (Llama 3.1 8B)</option>
         </select>
       </div>
     </div>
@@ -164,12 +165,13 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 <!-- ============ PROVEDORES ============ -->
 <section id="provedores">
   <h2>Provedores de IA</h2>
-  <p class="muted">O estado do Gemini e da Groq é verificado de verdade pelo servidor. Os outros provedores estão marcados como "em breve" — não há integração com eles nesta fase.</p>
+  <p class="muted">O estado do Gemini, da Groq e do Hugging Face é verificado de verdade pelo servidor. Os outros provedores estão marcados como "em breve" — não há integração com eles nesta fase.</p>
   <div class="linha"><button class="btn secundario" onclick="carregarStatus(true)">Verificar conexão agora</button><span class="pequeno muted" id="statusQuando"></span></div>
   <div id="listaProvedores" class="grade"></div>
   <div class="card">
     <h3>Preços</h3>
     <p>Na Fase 1, o uso é feito dentro das cotas gratuitas dos provedores (Gemini e Groq têm planos gratuitos). Não exibimos tabela de preços aqui porque os valores mudam com frequência — consulte a tabela oficial de cada provedor antes de contratar qualquer plano pago. A NEXA AI não cobra nada nesta fase.</p>
+    <p><strong>Hugging Face — atenção:</strong> a conta gratuita do Hugging Face <strong>não inclui créditos</strong> de Inference Providers (página oficial de preços). Para o Hugging Face responder, é preciso comprar créditos ou assinar o PRO (US$ 9/mês, inclui US$ 2 de créditos). Por isso ele é a última opção do modo automático, depois de Gemini e Groq.</p>
   </div>
 </section>
 
@@ -178,7 +180,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <h2>Planos</h2>
   <p class="muted">Na Fase 1, só o plano Free está ativo. Os outros planos ainda não existem — os preços serão definidos e anunciados antes de qualquer cobrança. <strong>Não há cobrança real nesta versão.</strong></p>
   <div class="grade">
-    <div class="card"><h3>Free — R$ 0</h3><p><span class="etiqueta verde">Ativo</span></p><p>10 perguntas por dia no chat. Modelos Gemini e Groq (quando configurados). Histórico local no navegador.</p></div>
+    <div class="card"><h3>Free — R$ 0</h3><p><span class="etiqueta verde">Ativo</span></p><p>10 perguntas por dia no chat. Modelos Gemini, Groq e Hugging Face (quando configurados). Histórico local no navegador.</p></div>
     <div class="card"><h3>Start</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Mais perguntas por dia e comparação entre modelos. Preço a definir.</p></div>
     <div class="card"><h3>Pro</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Verificação de respostas (VERIFY), memória (MEMORY) e otimização de custos (OPTIMIZER). Preço a definir.</p></div>
     <div class="card"><h3>Business</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Para equipes: vários usuários, limites maiores e painel financeiro. Preço a definir.</p></div>
@@ -204,6 +206,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
       <h3>Pendências da Fase 1</h3>
       <ul>
         <li>Cadastrar as chaves <b>GEMINI_API_KEY</b> e <b>GROQ_API_KEY</b> nas variáveis de ambiente do projeto na Vercel — sem elas, o chat responde que a IA não foi configurada.</li>
+        <li>Cadastrar o token <b>HF_TOKEN</b> (Hugging Face) nas variáveis de ambiente — sem ele, o Hugging Face aparece como "não configurado". Atenção: a conta gratuita do Hugging Face não inclui créditos de Inference Providers; sem créditos comprados ou PRO, o Hugging Face responde que não há créditos.</li>
         <li>Adicionar a URL deste site nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para cá.</li>
       </ul>
     </div>
@@ -249,8 +252,8 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 
 </main>
 <footer>
-  <p><strong>NEXA AI — Fase 1.</strong> Fundação + chat com integração real (Gemini e Groq). Sem cobrança real. Criado por Mailza Rocha de Jesus.</p>
-  <p>Honestidade: só Gemini e Groq estão conectados. OpenAI, Anthropic e outros provedores estão marcados como "em breve" e não têm integração nesta fase. Nenhum dado fictício é apresentado como real.</p>
+  <p><strong>NEXA AI — Fase 1 + Hugging Face (Fase 2, MULTI-AI).</strong> Fundação + chat com integração real (Gemini, Groq e Hugging Face). Sem cobrança real. Criado por Mailza Rocha de Jesus.</p>
+  <p>Honestidade: Gemini, Groq e Hugging Face são os provedores integrados. OpenAI, Anthropic e outros provedores estão marcados como "em breve" e não têm integração nesta fase. O Hugging Face só gera respostas com créditos comprados ou PRO — conta gratuita não inclui créditos. Nenhum dado fictício é apresentado como real.</p>
 </footer>
 
 <script>
@@ -408,10 +411,11 @@ async function carregarStatus(forcar){
   var reais = dados && dados.provedores ? dados.provedores : [
     { id: "gemini", nome: "Google Gemini", modelo: "gemini-flash-latest", estado: "não verificado" },
     { id: "groq", nome: "Groq", modelo: "openai/gpt-oss-120b (reserva: openai/gpt-oss-20b)", estado: "não verificado" },
+    { id: "huggingface", nome: "Hugging Face", modelo: "meta-llama/Meta-Llama-3.1-8B-Instruct (rota mais barata)", estado: "não verificado" },
   ];
   reais.forEach(function(p){
     var et = p.estado === "conectado" ? "verde" : (p.estado === "não configurado" ? "amarelo" : "cinza");
-    html += '<div class="card"><h3>' + esc(p.nome) + '</h3><p><span class="etiqueta ' + et + '">' + esc(p.estado) + '</span></p><p class="pequeno muted">Modelo: ' + esc(p.modelo || "—") + '</p></div>';
+    html += '<div class="card"><h3>' + esc(p.nome) + '</h3><p><span class="etiqueta ' + et + '">' + esc(p.estado) + '</span></p><p class="pequeno muted">Modelo: ' + esc(p.modelo || "—") + '</p>' + (p.aviso ? '<p class="pequeno" style="color:#fde68a">' + esc(p.aviso) + '</p>' : '') + '</div>';
   });
   EM_BREVE.forEach(function(p){
     html += '<div class="card"><h3>' + esc(p.nome) + '</h3><p><span class="etiqueta cinza">em breve</span></p><p class="pequeno muted">Sem integração nesta fase.</p></div>';
@@ -513,7 +517,8 @@ async function enviarMensagem(){
       }
     } else {
       var nomesTarefa = { pergunta: "pergunta", texto: "texto", codigo: "código", ideia: "ideia" };
-      var meta = "Respondido por " + (j.provedor === "gemini" ? "Gemini" : "Groq") + " · modelo " + j.modelo + " · tarefa: " + (nomesTarefa[j.tarefa] || j.tarefa);
+      var nomesProvedor = { gemini: "Gemini", groq: "Groq", huggingface: "Hugging Face" };
+      var meta = "Respondido por " + (nomesProvedor[j.provedor] || j.provedor) + " · modelo " + j.modelo + " · tarefa: " + (nomesTarefa[j.tarefa] || j.tarefa);
       var lista2 = carregarHistorico();
       lista2.push({ papel: "ia", texto: j.resposta, meta: meta, data: hojeSP() });
       salvarHistorico(lista2);
@@ -575,7 +580,7 @@ atualizarInterfaceConta();
       aviso.textContent = "IA conectada: " + d.provedores.filter(function(p){ return p.configurado && p.conectado; }).map(function(p){ return p.nome; }).join(" e ") + ".";
     } else {
       aviso.className = "alerta amarelo";
-      aviso.textContent = "Atenção: a chave da IA ainda não foi configurada. O chat vai avisar isso em vez de inventar respostas. Para ativar, cadastre GEMINI_API_KEY e/ou GROQ_API_KEY nas variáveis de ambiente do projeto na Vercel.";
+      aviso.textContent = "Atenção: a chave da IA ainda não foi configurada. O chat vai avisar isso em vez de inventar respostas. Para ativar, cadastre GEMINI_API_KEY, GROQ_API_KEY e/ou HF_TOKEN nas variáveis de ambiente do projeto na Vercel.";
     }
   }).catch(function(){
     aviso.textContent = "Não foi possível verificar o estado dos provedores agora.";

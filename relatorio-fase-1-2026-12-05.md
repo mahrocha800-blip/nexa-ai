@@ -104,3 +104,35 @@ Todos os testes foram feitos contra o site no ar (https://nexa-ai-rai-c8f0.verce
 ## Veredito da Fase 1
 
 **Fase 1 entregue e testada no que é testável sem as chaves de IA.** Fundação, login real, chat com proteção e honestidade, NEXA BRAIN v1 e verificação real de provedores funcionam. O chat só vai responder de verdade depois que a Mah cadastrar as chaves (pendência 1). **Não está pronto para comercialização** — faltam as Fases 2–4 e a auditoria final, conforme a ordem oficial.
+
+---
+
+## Adendo — Hugging Face como terceiro provedor (Fase 2, MULTI-AI — primeira parte)
+
+- **Data:** 2026-12-06 (madrugada, America/Bahia). Pedido da Mah em 2026-12-05 23:22.
+- **Implementado:** Hugging Face (Inference Providers) como terceiro provedor em `api/_lib.js` (`chamarHF`, `gerarTextoIA`, `verificarProvedor`), `api/chat.js` (modelo `huggingface` válido, tratamento do 402) e `api/status.js` (terceiro provedor com aviso sobre créditos). Frontend: opção "Hugging Face (Llama 3.1 8B)" na seleção de modelo, cartão do provedor na seção Provedores, aviso de créditos na seção Preços, pendência do `HF_TOKEN` no Admin e no rodapé. README atualizado.
+- **Modelo escolhido:** `meta-llama/Meta-Llama-3.1-8B-Instruct` com a política `:cheapest` (o roteador escolhe o provedor mais barato para o modelo). Por quê: 8B (pequeno e barato em créditos), servido por vários provedores no roteador e bom para chat em português. Modelo confirmado na lista pública do roteador em 2026-12-06 (`GET https://router.huggingface.co/v1/models`, sem autenticação, 102 modelos — o `Meta-Llama-3.1-8B-Instruct` está na lista; o `Qwen/Qwen2.5-72B-Instruct` também está, mas é um modelo de 72B, mais caro em créditos).
+- **Endpoint:** `https://router.huggingface.co/v1/chat/completions` (OpenAI-compatível, doc oficial `huggingface.co/docs/inference-providers`). Token: env var `HF_TOKEN` (fine-grained, permissão "Make calls to Inference Providers"). O endpoint antigo `api-inference.huggingface.co` está desativado — não usar.
+- **Ordem de tentativa (automático):** Gemini → Groq → Hugging Face. O Hugging Face é a última opção porque Gemini e Groq têm plano gratuito de verdade e o Hugging Face gasta créditos (ver o achado abaixo).
+- **NEXA BRAIN v1:** o Hugging Face entra nas opções de roteamento/seleção manual; a resposta informa "Respondido por Hugging Face · modelo meta-llama/Meta-Llama-3.1-8B-Instruct".
+
+### ⚠️ Achado importante — Hugging Face NÃO é gratuito na prática (verificado na documentação oficial)
+- A página oficial de preços do Hugging Face (`huggingface.co/docs/inference-providers/pricing`, consultada em 2026-12-06) diz: **contas gratuitas recebem "None" (nenhum) crédito mensal** de Inference Providers. Para usar, é preciso **comprar créditos** ou assinar o **PRO (US$ 9/mês, inclui US$ 2 de créditos/mês)**. Sem créditos, as chamadas devolvem **HTTP 402** ("Purchase pre-paid credits to continue using Inference Providers").
+- **O token HF_TOKEN sozinho NÃO basta** para uma conta gratuita. Versões antigas da documentação (e guias de terceiros) citavam US$ 0,10/mês para contas gratuitas — esse crédito foi removido no outono de 2026, e a página oficial atual diz "None".
+- **O que foi feito a respeito:** o código trata o 402 com mensagem clara no chat ("não há créditos... compre créditos ou assine o PRO"); o `/api/status` mostra o aviso de créditos no cartão do Hugging Face; o README, o site e este relatório registram o fato. O estado "conectado" do Hugging Face confirma só que o token é válido (a verificação lista modelos sem gastar cota) — não prova que há créditos para gerar texto.
+
+### Testes realizados (Hugging Face)
+| # | Teste | Resultado |
+|---|-------|-----------|
+| HF-1 | Sintaxe JS (`node --check` em `api/_lib.js`, `api/chat.js`, `api/status.js` e no script do `index.html`) | OK |
+| HF-2 | `gerarTextoIA` sem nenhuma chave | `{ erro: "sem-chave" }` — caminho honesto preservado |
+| HF-3 | `verificarProvedor("huggingface")` sem token | `{ configurado: false, conectado: false }` |
+| HF-4 | `verificarProvedor("huggingface")` com token falso | `{ configurado: true, conectado: false }` — 401 real do roteador |
+| HF-5 | `gerarTextoIA` com `modeloPreferido: "huggingface"` e token falso | `{ erro: "huggingface", status: 401 }` — 401 real (`{"error":"Invalid username or password."}` confirmado por curl direto ao roteador); nada simulado |
+| HF-6 | `gerarTextoIA` automático com só o HF falso | `{ erro: "todas-falharam" }` — cadeia Gemini → Groq → HF percorrida |
+
+**Não testado (depende do token + créditos):** resposta real do Hugging Face (Llama 3.1 8B) e o caminho do 402 com uma conta real sem créditos. Assim que a Mah cadastrar o `HF_TOKEN` na Vercel: login → chat com modelo "Hugging Face" → resposta com o selo "Respondido por Hugging Face · modelo meta-llama/Meta-Llama-3.1-8B-Instruct". Se a conta não tiver créditos, o esperado é a mensagem de "não há créditos" (402), não uma resposta inventada.
+
+### Pendência (para a Mah)
+1. **Criar o token do Hugging Face** (conta em `huggingface.co` → Settings → Access Tokens → token fine-grained com "Make calls to Inference Providers") e **cadastrá-lo como `HF_TOKEN`** nas variáveis de ambiente do projeto `nexa-ai` na Vercel (Production) + redeploy.
+2. **Decidir sobre os créditos:** com conta gratuita, o Hugging Face só responde depois de comprar créditos ou assinar o PRO (US$ 9/mês). Sem isso, o provedor fica "conectado" no status, mas o chat explica a falta de créditos quando ele é acionado — e o modo automático continua usando Gemini e Groq (gratuitos) primeiro.

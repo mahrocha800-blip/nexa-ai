@@ -1,4 +1,5 @@
-// POST /api/chat — chat da NEXA AI (Gemini + Groq, integração real).
+// POST /api/chat — chat da NEXA AI (Gemini + Groq + Hugging Face,
+// integração real).
 //
 // Proteção no servidor (Fase 1):
 // - Login obrigatório: só responde para quem apresenta um JWT
@@ -8,11 +9,14 @@
 // - Quota diária do plano Free (único plano ativo na Fase 1):
 //   10 perguntas/dia por conta.
 // - NEXA BRAIN v1: a tarefa (pergunta, texto, código, ideia) e
-//   o modelo escolhido (automático, gemini ou groq) chegam no
-//   corpo; a resposta informa qual provedor e qual modelo
-//   responderam de verdade.
+//   o modelo escolhido (automático, gemini, groq ou huggingface)
+//   chegam no corpo; a resposta informa qual provedor e qual
+//   modelo responderam de verdade.
 // - Sem nenhuma chave de IA configurada, responde 503 com
 //   mensagem clara — nunca inventa resposta nem simula IA.
+// - Hugging Face: se a conta não tiver créditos (HTTP 402),
+//   responde com mensagem clara sobre comprar créditos ou
+//   assinar o PRO — conta gratuita não inclui créditos.
 import {
   ipDoCliente,
   verificarTokenSupabase,
@@ -28,7 +32,7 @@ const LIMITE_RAJADA_HORA = 20;
 const LIMITE_DIA_FREE = 10;
 
 const TAREFAS_VALIDAS = ["automatico", "pergunta", "texto", "codigo", "ideia"];
-const MODELOS_VALIDOS = ["automatico", "gemini", "groq"];
+const MODELOS_VALIDOS = ["automatico", "gemini", "groq", "huggingface"];
 
 const INSTRUCOES_POR_TAREFA = {
   automatico:
@@ -128,10 +132,10 @@ export default async function handler(req, res) {
   }
 
   // ---- Sem chave de IA configurada: avisar, nunca simular ----
-  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY) {
+  if (!process.env.GEMINI_API_KEY && !process.env.GROQ_API_KEY && !process.env.HF_TOKEN) {
     return res.status(503).json({
       error:
-        "A inteligência artificial ainda não foi configurada nesta plataforma. A chave da IA (Gemini ou Groq) precisa ser cadastrada nas variáveis de ambiente do projeto na Vercel. Nenhuma resposta foi gerada.",
+        "A inteligência artificial ainda não foi configurada nesta plataforma. A chave da IA (Gemini, Groq ou Hugging Face) precisa ser cadastrada nas variáveis de ambiente do projeto na Vercel. Nenhuma resposta foi gerada.",
       chaveNaoConfigurada: true,
     });
   }
@@ -150,10 +154,16 @@ export default async function handler(req, res) {
             "O limite diário da inteligência artificial foi atingido. Tente novamente mais tarde — a cota renova todos os dias.",
         });
       }
+      if (resultado.erro === "hf-sem-creditos") {
+        return res.status(502).json({
+          error:
+            "O Hugging Face respondeu que esta conta não tem créditos de Inference Providers. Conta gratuita não inclui créditos: é preciso comprar créditos ou assinar o PRO (US$ 9/mês, inclui US$ 2 de créditos). O chat continua usando Gemini e Groq quando configurados.",
+        });
+      }
       if (resultado.erro === "sem-chave") {
         return res.status(503).json({
           error:
-            "A inteligência artificial ainda não foi configurada nesta plataforma. A chave da IA (Gemini ou Groq) precisa ser cadastrada nas variáveis de ambiente do projeto na Vercel.",
+            "A inteligência artificial ainda não foi configurada nesta plataforma. A chave da IA (Gemini, Groq ou Hugging Face) precisa ser cadastrada nas variáveis de ambiente do projeto na Vercel.",
           chaveNaoConfigurada: true,
         });
       }
