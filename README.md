@@ -26,7 +26,7 @@ Plataforma de integração, comparação e uso de vários modelos de inteligênc
    
    Sem elas, o site carrega e o login funciona, mas o chat responde que a IA não foi configurada.
 2. **Adicionar a URL do site** nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para o site da NEXA AI.
-3. **Criar o repositório GitHub `mahrocha800-blip/nexa-ai`** (a criação pela API do GitHub falhou com 403 — a integração não tem permissão para criar repositórios; criar pelo site do GitHub) e ligar o projeto Vercel a ele para o deploy automático.
+3. **Repositório GitHub e deploy automático** — ✅ feito em 2026-12-05: repositório `mahrocha800-blip/nexa-ai` (público) criado e ligado ao projeto Vercel `nexa-ai` (branch main, deploy automático a cada push).
 
 ## Arquitetura
 
@@ -34,7 +34,7 @@ Plataforma de integração, comparação e uso de vários modelos de inteligênc
 - `api/chat.js` — POST /api/chat (login obrigatório, limites, NEXA BRAIN v1).
 - `api/status.js` — GET /api/status (estado real dos provedores).
 - `api/_lib.js` — verificação do JWT do Supabase, rate limiting, fetch com retry, `gerarTextoIA()` (Gemini + fallback Groq), `verificarProvedor()`.
-- `manifest.json`, `icon.svg` — PWA básico (sem service worker na Fase 1).
+- `manifest.json`, `logo.jpg`, `icon-192.png`, `icon-512.png` — PWA básico (sem service worker na Fase 1). Logomarca enviada pela Mah.
 
 ## Desenvolvimento local
 
