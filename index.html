@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXA AI — Vários modelos de IA em um só lugar</title>
+<meta name="description" content="NEXA AI: converse com diferentes modelos de inteligência artificial, compare e escolha o melhor para cada tarefa. Fase 1: chat com Gemini e Groq.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --roxo-900:#14092b; --roxo-800:#1d1038; --roxo-700:#2a1650; --roxo-600:#3b1f6e;
+  --ciano:#22d3ee; --ciano-escuro:#0ea5c4; --violeta-claro:#a78bfa;
+  --texto:#f3efff; --muted:#c9bfe8; --card:#221245; --borda:#3d2a6b;
+  --verde:#34d399; --amarelo:#fbbf24; --vermelho:#f87171; --cinza:#8b80a8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--roxo-900);color:var(--texto);line-height:1.55}
+a{color:var(--ciano)}
+header{position:sticky;top:0;z-index:10;background:rgba(20,9,43,.96);border-bottom:1px solid var(--borda)}
+.topo{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:.5px;text-decoration:none;color:var(--texto)}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--violeta-claro),var(--ciano));display:flex;align-items:center;justify-content:center;color:#14092b;font-weight:900;font-size:18px}
+.logo small{font-size:10px;color:var(--ciano);letter-spacing:2px;display:block;line-height:1}
+nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.ativo{background:var(--roxo-700);color:#fff}
+nav button:hover{color:#fff}
+main{max-width:1080px;margin:0 auto;padding:16px 14px 60px}
+section{display:none}
+section.ativa{display:block}
+h1{font-size:30px;line-height:1.2;margin:8px 0}
+h2{font-size:22px;margin:26px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:8px 0}
+.muted{color:var(--muted)}
+.pequeno{font-size:13px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:16px;margin:12px 0}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.btn{display:inline-block;background:var(--ciano);color:#06222b;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.secundario{background:transparent;color:var(--ciano);border:1px solid var(--ciano)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;background:#170c33;border:1px solid var(--borda);color:var(--texto);border-radius:10px;padding:12px;font-size:15px;margin:6px 0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ciano);border-color:var(--ciano)}
+label{font-size:13px;color:var(--muted);display:block;margin-top:8px}
+.alerta{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px}
+.alerta.verde{background:#052e22;color:#a7f3d0;border:1px solid #065f46}
+.alerta.amarelo{background:#3a2b00;color:#fde68a;border:1px solid #92600a}
+.alerta.vermelho{background:#3f0d0d;color:#fecaca;border:1px solid #7f1d1d}
+.alerta.ciano{background:#082f3a;color:#a5f3fc;border:1px solid #155e75}
+.etiqueta{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin-right:6px}
+.etiqueta.verde{background:#052e22;color:var(--verde)}
+.etiqueta.amarelo{background:#3a2b00;color:var(--amarelo)}
+.etiqueta.cinza{background:#2c2145;color:var(--cinza)}
+.etiqueta.ciano{background:#082f3a;color:var(--ciano)}
+/* Chat */
+.chat-caixa{display:flex;flex-direction:column;gap:10px}
+.mensagens{display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{border-radius:12px;padding:12px 14px;max-width:92%}
+.msg.eu{align-self:flex-end;background:var(--roxo-600)}
+.msg.ia{align-self:flex-start;background:var(--card);border:1px solid var(--borda)}
+.msg .meta{font-size:11px;color:var(--muted);margin-top:6px}
+.msg.erro{align-self:flex-start;background:#3f0d0d;border:1px solid #7f1d1d}
+.controles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.controles{grid-template-columns:1fr}h1{font-size:25px}}
+.linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.linha textarea{flex:1;min-height:52px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--borda)}
+footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--borda)}
+.passo{display:flex;gap:10px;margin:10px 0}
+.passo b{background:var(--ciano);color:#06222b;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <a class="logo" href="#" onclick="mostrar('inicio');return false;"><span class="mark">N</span><span>NEXA AI<small>FASE 1</small></span></a>
+    <nav>
+      <button data-nav="inicio" class="ativo" onclick="mostrar('inicio')">Início</button>
+      <button data-nav="chat" onclick="mostrar('chat')">Chat</button>
+      <button data-nav="provedores" onclick="mostrar('provedores')">Provedores</button>
+      <button data-nav="planos" onclick="mostrar('planos')">Planos</button>
+      <button data-nav="admin" onclick="mostrar('admin')">Admin</button>
+      <button data-nav="conta" onclick="mostrar('conta')" id="btnConta">Entrar</button>
+    </nav>
+  </div>
+</header>
+<main>
+
+<!-- ============ INÍCIO ============ -->
+<section id="inicio" class="ativa">
+  <h1>Vários modelos de IA.<br>Um só lugar.</h1>
+  <p class="muted">A NEXA AI conecta diferentes modelos de inteligência artificial, compara e escolhe o melhor para cada tarefa — sem você precisar assinar vários serviços.</p>
+  <div class="linha">
+    <button class="btn" onclick="irParaChat()">Começar a conversar</button>
+    <button class="btn secundario" onclick="mostrar('provedores')">Ver provedores</button>
+  </div>
+  <div class="alerta ciano" id="avisoChave"></div>
+
+  <h2>O que é a NEXA AI?</h2>
+  <div class="grade">
+    <div class="card"><h3>🧠 NEXA BRAIN</h3><p>Orquestrador que entende a sua tarefa — pergunta, texto, código ou ideia — e escolhe o modelo mais adequado. Você também pode escolher o modelo manualmente.</p></div>
+    <div class="card"><h3>🔌 MULTI-AI</h3><p>Arquitetura para conectar vários provedores oficiais. Na Fase 1: Google Gemini e Groq, com o estado da conexão verificado de verdade.</p></div>
+    <div class="card"><h3>💰 OPTIMIZER</h3><p>Limites claros por plano e por dia, para ninguém gastar além do autorizado. O plano Free da Fase 1 permite 10 perguntas por dia.</p></div>
+    <div class="card"><h3>🔒 SEGURANÇA</h3><p>Login real, chaves protegidas no servidor e limite de uso por conta. Nada de simulação: se a IA não estiver configurada, o site avisa.</p></div>
+  </div>
+
+  <h2>Como funciona (Fase 1)</h2>
+  <div class="card">
+    <div class="passo"><b>1</b><div><strong>Crie sua conta</strong> — cadastro gratuito com e-mail e senha. Confirme o e-mail que chegar na sua caixa de entrada.</div></div>
+    <div class="passo"><b>2</b><div><strong>Abra o chat</strong> — escolha a tarefa (ou deixe no automático) e o modelo (Automático, Gemini ou Groq).</div></div>
+    <div class="passo"><b>3</b><div><strong>Receba a resposta</strong> — cada resposta mostra qual modelo respondeu. O histórico fica salvo neste navegador.</div></div>
+  </div>
+
+  <h2>O que vem nas próximas fases</h2>
+  <p class="muted">Comparação lado a lado entre modelos (VERIFY), memória de contexto controlada por você (MEMORY), otimização de custos (OPTIMIZER), planos pagos (PLANOS) e aplicativos móveis. Nada disso existe ainda — esta página só anuncia o que já está no ar ou o que está claramente marcado como "em breve".</p>
+</section>
+
+<!-- ============ CHAT ============ -->
+<section id="chat">
+  <h2>Chat NEXA AI</h2>
+  <p class="muted">Faça login para conversar. Plano Free da Fase 1: 10 perguntas por dia.</p>
+  <div id="chatBloqueado" class="alerta amarelo">Você precisa <a href="#" onclick="mostrar('conta');return false;">entrar ou criar uma conta</a> para usar o chat.</div>
+  <div id="chatArea" style="display:none">
+    <div class="controles">
+      <div>
+        <label for="selTarefa">Tarefa (NEXA BRAIN)</label>
+        <select id="selTarefa">
+          <option value="automatico">Automático — a NEXA classifica</option>
+          <option value="pergunta">Pergunta / resposta</option>
+          <option value="texto">Escrever ou melhorar texto</option>
+          <option value="codigo">Código / programação</option>
+          <option value="ideia">Ideias / criatividade</option>
+        </select>
+      </div>
+      <div>
+        <label for="selModelo">Modelo</label>
+        <select id="selModelo">
+          <option value="automatico">Automático — Gemini, com Groq de reserva</option>
+          <option value="gemini">Gemini (Google)</option>
+          <option value="groq">Groq</option>
+        </select>
+      </div>
+    </div>
+    <div class="card chat-caixa" style="margin-top:12px">
+      <div class="mensagens" id="mensagens"></div>
+      <div class="linha">
+        <textarea id="entradaChat" placeholder="Digite sua mensagem..." rows="2"></textarea>
+        <button class="btn" id="btnEnviar" onclick="enviarMensagem()">Enviar</button>
+      </div>
+      <div class="linha">
+        <span class="pequeno muted" id="contadorDia"></span>
+        <button class="btn secundario" style="padding:8px 12px;font-size:13px" onclick="limparHistorico()">Limpar histórico</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROVEDORES ============ -->
+<section id="provedores">
+  <h2>Provedores de IA</h2>
+  <p class="muted">O estado do Gemini e da Groq é verificado de verdade pelo servidor. Os outros provedores estão marcados como "em breve" — não há integração com eles nesta fase.</p>
+  <div class="linha"><button class="btn secundario" onclick="carregarStatus(true)">Verificar conexão agora</button><span class="pequeno muted" id="statusQuando"></span></div>
+  <div id="listaProvedores" class="grade"></div>
+  <div class="card">
+    <h3>Preços</h3>
+    <p>Na Fase 1, o uso é feito dentro das cotas gratuitas dos provedores (Gemini e Groq têm planos gratuitos). Não exibimos tabela de preços aqui porque os valores mudam com frequência — consulte a tabela oficial de cada provedor antes de contratar qualquer plano pago. A NEXA AI não cobra nada nesta fase.</p>
+  </div>
+</section>
+
+<!-- ============ PLANOS ============ -->
+<section id="planos">
+  <h2>Planos</h2>
+  <p class="muted">Na Fase 1, só o plano Free está ativo. Os outros planos ainda não existem — os preços serão definidos e anunciados antes de qualquer cobrança. <strong>Não há cobrança real nesta versão.</strong></p>
+  <div class="grade">
+    <div class="card"><h3>Free — R$ 0</h3><p><span class="etiqueta verde">Ativo</span></p><p>10 perguntas por dia no chat. Modelos Gemini e Groq (quando configurados). Histórico local no navegador.</p></div>
+    <div class="card"><h3>Start</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Mais perguntas por dia e comparação entre modelos. Preço a definir.</p></div>
+    <div class="card"><h3>Pro</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Verificação de respostas (VERIFY), memória (MEMORY) e otimização de custos (OPTIMIZER). Preço a definir.</p></div>
+    <div class="card"><h3>Business</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Para equipes: vários usuários, limites maiores e painel financeiro. Preço a definir.</p></div>
+  </div>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section id="admin">
+  <h2>Administração</h2>
+  <p class="muted">Painel básico da Fase 1. O painel completo (receita, custos por provedor, usuários e assinaturas) chega nas próximas fases.</p>
+  <div id="adminBloqueado" class="alerta amarelo">Faça login para ver a administração.</div>
+  <div id="adminArea" style="display:none">
+    <div class="card">
+      <h3>Estado dos provedores</h3>
+      <div id="adminProvedores"></div>
+    </div>
+    <div class="card">
+      <h3>Uso neste navegador (hoje)</h3>
+      <p id="adminUso" class="muted">—</p>
+      <p class="pequeno muted">O histórico e a contagem ficam salvos apenas neste navegador (localStorage). Não há banco de uso por usuário na Fase 1.</p>
+    </div>
+    <div class="card">
+      <h3>Pendências da Fase 1</h3>
+      <ul>
+        <li>Cadastrar as chaves <b>GEMINI_API_KEY</b> e <b>GROQ_API_KEY</b> nas variáveis de ambiente do projeto na Vercel — sem elas, o chat responde que a IA não foi configurada.</li>
+        <li>Adicionar a URL deste site nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para cá.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTA ============ -->
+<section id="conta">
+  <h2>Minha conta</h2>
+  <div id="contaLogada" style="display:none">
+    <div class="card">
+      <p>Logado como <b id="emailLogado"></b></p>
+      <p class="muted pequeno">Plano atual: Free (único plano ativo na Fase 1).</p>
+      <button class="btn secundario" onclick="sair()">Sair da conta</button>
+    </div>
+  </div>
+  <div id="contaForm">
+    <div class="card">
+      <h3>Entrar</h3>
+      <label for="loginEmail">E-mail</label>
+      <input id="loginEmail" type="email" placeholder="voce@email.com" autocomplete="email">
+      <label for="loginSenha">Senha</label>
+      <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password">
+      <button class="btn" onclick="entrar()">Entrar</button>
+      <p><a href="#" onclick="recuperarSenha();return false;">Esqueci minha senha</a></p>
+      <p class="pequeno muted">Ou entre com o Google (se o login com Google estiver habilitado no Supabase):</p>
+      <button class="btn secundario" onclick="entrarGoogle()">Entrar com o Google</button>
+    </div>
+    <div class="card">
+      <h3>Criar conta grátis</h3>
+      <label for="cadNome">Nome</label>
+      <input id="cadNome" type="text" placeholder="Seu nome" autocomplete="name">
+      <label for="cadEmail">E-mail</label>
+      <input id="cadEmail" type="email" placeholder="voce@email.com" autocomplete="email">
+      <label for="cadSenha">Senha (mínimo 6 caracteres)</label>
+      <input id="cadSenha" type="password" placeholder="Crie uma senha" autocomplete="new-password">
+      <button class="btn" onclick="cadastrar()">Criar minha conta</button>
+      <p class="pequeno muted">Depois de criar a conta, confirme o e-mail que chegar na sua caixa de entrada. Sem a confirmação, o login pode ser recusado.</p>
+    </div>
+  </div>
+  <div id="contaMsg"></div>
+</section>
+
+</main>
+<footer>
+  <p><strong>NEXA AI — Fase 1.</strong> Fundação + chat com integração real (Gemini e Groq). Sem cobrança real. Criado por Mailza Rocha de Jesus.</p>
+  <p>Honestidade: só Gemini e Groq estão conectados. OpenAI, Anthropic e outros provedores estão marcados como "em breve" e não têm integração nesta fase. Nenhum dado fictício é apresentado como real.</p>
+</footer>
+
+<script>
+// ================= Supabase Auth (REST, mesmo padrão do RH DIGITAL) =================
+var SUPABASE_URL = "https://ldgmirpnmsnezuepnibw.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkZ21pcnBubXNuZXp1ZXBuaWJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjcyMDMsImV4cCI6MjExMjA0MzIwM30.8WJeYc0qMYQZ0qKQ6z8JINqEPiAqZa8jYWZSDkssIwM";
+var sessao = null;
+
+function sbHeaders(extra){
+  var h = { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+  if (sessao && sessao.access_token) h["Authorization"] = "Bearer " + sessao.access_token;
+  if (extra) for (var k in extra) h[k] = extra[k];
+  return h;
+}
+function salvarSessao(s){ sessao = s; try{ localStorage.setItem("nexa_sessao", JSON.stringify(s)); }catch(e){} }
+function carregarSessao(){ try{ sessao = JSON.parse(localStorage.getItem("nexa_sessao") || "null"); }catch(e){ sessao = null; } }
+function limparSessao(){ sessao = null; try{ localStorage.removeItem("nexa_sessao"); }catch(e){} }
+function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function msgConta(html, tipo){
+  document.getElementById("contaMsg").innerHTML = html ? '<div class="alerta '+(tipo||"ciano")+'">'+html+'</div>' : "";
+}
+
+// Lê o retorno do link de confirmação de e-mail / Google (#access_token=...)
+function lerHashAuth(){
+  try{
+    var h = window.location.hash || "";
+    if (h.indexOf("access_token=") === -1) return;
+    var p = new URLSearchParams(h.slice(1));
+    var at = p.get("access_token"), rt = p.get("refresh_token");
+    if (!at) return;
+    salvarSessao({ access_token: at, refresh_token: rt || "", token_type: "bearer", expires_in: 3600, user: null });
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    msgConta("Login confirmado! Bem-vindo(a) à NEXA AI.", "verde");
+  }catch(e){}
+}
+
+async function refreshToken(){
+  if (!sessao || !sessao.refresh_token) return false;
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({ refresh_token: sessao.refresh_token })
+    });
+    var j = await r.json();
+    if (r.ok && j.access_token){ salvarSessao(j); return true; }
+  }catch(e){}
+  return false;
+}
+
+async function usuarioAtual(){
+  if (!sessao || !sessao.access_token) return null;
+  var r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: sbHeaders() });
+  if (r.status === 401){
+    if (await refreshToken()){ r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: sbHeaders() }); }
+  }
+  if (!r.ok) return null;
+  return await r.json();
+}
+
+async function cadastrar(){
+  var nome = document.getElementById("cadNome").value.trim();
+  var email = document.getElementById("cadEmail").value.trim();
+  var senha = document.getElementById("cadSenha").value;
+  if (!nome || !email || senha.length < 6){ msgConta("Preencha nome, e-mail e uma senha com no mínimo 6 caracteres.", "amarelo"); return; }
+  msgConta("Criando sua conta...", "ciano");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/signup", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, password: senha, data: { nome: nome }, redirect_to: window.location.origin })
+    });
+    var j = await r.json();
+    if (!r.ok){ msgConta("Não foi possível criar a conta: " + esc(j.msg || j.message || "erro desconhecido"), "vermelho"); return; }
+    if (j.access_token){ salvarSessao(j); msgConta("Conta criada! Você já está logado(a).", "verde"); }
+    else { msgConta("Conta criada! Confirme o e-mail que enviamos para <b>" + esc(email) + "</b> e depois faça login.", "verde"); }
+    atualizarInterfaceConta();
+  }catch(e){ msgConta("Erro de rede ao criar a conta. Tente novamente.", "vermelho"); }
+}
+
+async function entrar(){
+  var email = document.getElementById("loginEmail").value.trim();
+  var senha = document.getElementById("loginSenha").value;
+  if (!email || !senha){ msgConta("Informe e-mail e senha.", "amarelo"); return; }
+  msgConta("Entrando...", "ciano");
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, password: senha })
+    });
+    var j = await r.json();
+    if (!r.ok){ msgConta("Não foi possível entrar: " + esc(j.msg || j.error_description || j.message || "verifique e-mail e senha"), "vermelho"); return; }
+    salvarSessao(j);
+    msgConta("Login feito com sucesso!", "verde");
+    atualizarInterfaceConta();
+    mostrar("chat");
+  }catch(e){ msgConta("Erro de rede ao entrar. Tente novamente.", "vermelho"); }
+}
+
+function entrarGoogle(){
+  window.location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(window.location.origin);
+}
+
+async function recuperarSenha(){
+  var email = document.getElementById("loginEmail").value.trim();
+  if (!email){ msgConta("Digite seu e-mail no campo de login e clique em 'Esqueci minha senha' novamente.", "amarelo"); return; }
+  try{
+    var r = await fetch(SUPABASE_URL + "/auth/v1/recover", {
+      method: "POST", headers: sbHeaders(),
+      body: JSON.stringify({ email: email, redirect_to: window.location.origin })
+    });
+    if (r.ok) msgConta("Enviamos um link de recuperação para <b>" + esc(email) + "</b>. Abra o e-mail e siga o link para criar uma nova senha.", "verde");
+    else msgConta("Não foi possível enviar o e-mail de recuperação. Tente novamente mais tarde.", "vermelho");
+  }catch(e){ msgConta("Erro de rede. Tente novamente.", "vermelho"); }
+}
+
+function sair(){
+  limparSessao();
+  document.getElementById("mensagens").innerHTML = "";
+  atualizarInterfaceConta();
+  mostrar("conta");
+}
+
+// ================= Navegação =================
+function mostrar(id){
+  document.querySelectorAll("main section").forEach(function(s){ s.classList.remove("ativa"); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add("ativa");
+  document.querySelectorAll("nav button").forEach(function(b){ b.classList.toggle("ativo", b.getAttribute("data-nav") === id); });
+  if (id === "provedores") carregarStatus(false);
+  if (id === "admin") atualizarAdmin();
+  window.scrollTo(0, 0);
+}
+function irParaChat(){
+  if (sessao && sessao.access_token) mostrar("chat");
+  else mostrar("conta");
+}
+
+// ================= Status dos provedores (verificação real) =================
+var EM_BREVE = [
+  { id: "openai", nome: "OpenAI (ChatGPT)", modelo: "—", estado: "em breve" },
+  { id: "anthropic", nome: "Anthropic (Claude)", modelo: "—", estado: "em breve" },
+  { id: "mistral", nome: "Mistral AI", modelo: "—", estado: "em breve" },
+  { id: "meta", nome: "Meta (Llama)", modelo: "—", estado: "em breve" },
+];
+
+async function carregarStatus(forcar){
+  var lista = document.getElementById("listaProvedores");
+  if (!forcar && lista.dataset.carregado) return;
+  lista.innerHTML = '<div class="card"><p class="muted">Verificando a conexão com os provedores...</p></div>';
+  var dados = null;
+  try{
+    var r = await fetch("/api/status");
+    if (r.ok) dados = await r.json();
+  }catch(e){}
+  var html = "";
+  var reais = dados && dados.provedores ? dados.provedores : [
+    { id: "gemini", nome: "Google Gemini", modelo: "gemini-flash-latest", estado: "não verificado" },
+    { id: "groq", nome: "Groq", modelo: "openai/gpt-oss-120b (reserva: openai/gpt-oss-20b)", estado: "não verificado" },
+  ];
+  reais.forEach(function(p){
+    var et = p.estado === "conectado" ? "verde" : (p.estado === "não configurado" ? "amarelo" : "cinza");
+    html += '<div class="card"><h3>' + esc(p.nome) + '</h3><p><span class="etiqueta ' + et + '">' + esc(p.estado) + '</span></p><p class="pequeno muted">Modelo: ' + esc(p.modelo || "—") + '</p></div>';
+  });
+  EM_BREVE.forEach(function(p){
+    html += '<div class="card"><h3>' + esc(p.nome) + '</h3><p><span class="etiqueta cinza">em breve</span></p><p class="pequeno muted">Sem integração nesta fase.</p></div>';
+  });
+  lista.innerHTML = html;
+  lista.dataset.carregado = "1";
+  if (dados && dados.verificadoEm){
+    document.getElementById("statusQuando").textContent = "Verificado em " + new Date(dados.verificadoEm).toLocaleString("pt-BR") + ".";
+  }
+  var ap = document.getElementById("adminProvedores");
+  if (ap){
+    ap.innerHTML = reais.map(function(p){ return "<p>" + esc(p.nome) + ": <b>" + esc(p.estado) + "</b></p>"; }).join("");
+  }
+}
+
+// ================= Chat + NEXA BRAIN v1 =================
+function chaveHistorico(){
+  var u = (sessao && sessao.user && sessao.user.email) || "anonimo";
+  return "nexa_historico_" + u;
+}
+function carregarHistorico(){
+  try{ return JSON.parse(localStorage.getItem(chaveHistorico()) || "[]"); }catch(e){ return []; }
+}
+function salvarHistorico(lista){
+  try{ localStorage.setItem(chaveHistorico(), JSON.stringify(lista.slice(-50))); }catch(e){}
+}
+function renderizarHistorico(){
+  var caixa = document.getElementById("mensagens");
+  var lista = carregarHistorico();
+  caixa.innerHTML = "";
+  if (!lista.length){
+    caixa.innerHTML = '<p class="muted pequeno">Nenhuma conversa ainda. Pergunte alguma coisa para começar.</p>';
+  }
+  lista.forEach(function(m){
+    adicionarMsg(m.papel, m.texto, m.meta, false);
+  });
+  atualizarContador();
+}
+function adicionarMsg(papel, texto, meta, salvar){
+  var caixa = document.getElementById("mensagens");
+  var vazio = caixa.querySelector("p.muted");
+  if (vazio) vazio.remove();
+  var div = document.createElement("div");
+  div.className = "msg " + (papel === "eu" ? "eu" : (papel === "erro" ? "erro" : "ia"));
+  div.innerHTML = "<div>" + esc(texto).replace(/\n/g, "<br>") + "</div>" + (meta ? '<div class="meta">' + esc(meta) + "</div>" : "");
+  caixa.appendChild(div);
+  caixa.scrollTop = caixa.scrollHeight;
+  if (salvar){
+    var lista = carregarHistorico();
+    lista.push({ papel: papel, texto: texto, meta: meta || "" });
+    salvarHistorico(lista);
+  }
+}
+function limparHistorico(){
+  try{ localStorage.removeItem(chaveHistorico()); }catch(e){}
+  renderizarHistorico();
+}
+function hojeSP(){
+  return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function atualizarContador(){
+  var lista = carregarHistorico();
+  var hoje = lista.filter(function(m){ return m.papel === "eu" && m.data === hojeSP(); }).length;
+  document.getElementById("contadorDia").textContent = "Perguntas hoje (neste navegador): " + hoje + " de 10 do plano Free.";
+}
+
+async function enviarMensagem(){
+  var campo = document.getElementById("entradaChat");
+  var texto = campo.value.trim();
+  if (!texto) return;
+  if (!sessao || !sessao.access_token){
+    adicionarMsg("erro", "Faça login para usar o chat.", "", false);
+    return;
+  }
+  var tarefa = document.getElementById("selTarefa").value;
+  var modelo = document.getElementById("selModelo").value;
+  campo.value = "";
+  var btn = document.getElementById("btnEnviar");
+  btn.disabled = true;
+  btn.textContent = "Pensando...";
+  var lista = carregarHistorico();
+  lista.push({ papel: "eu", texto: texto, meta: "", data: hojeSP() });
+  salvarHistorico(lista);
+  adicionarMsg("eu", texto, "", false);
+  atualizarContador();
+  try{
+    var r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessao.access_token },
+      body: JSON.stringify({ mensagem: texto, tarefa: tarefa, modelo: modelo })
+    });
+    var j = await r.json();
+    if (!r.ok){
+      if (r.status === 401){
+        limparSessao(); atualizarInterfaceConta();
+        adicionarMsg("erro", "Sua sessão expirou. Faça login novamente.", "", false);
+      } else {
+        adicionarMsg("erro", j.error || "Não foi possível responder agora.", "", false);
+      }
+    } else {
+      var nomesTarefa = { pergunta: "pergunta", texto: "texto", codigo: "código", ideia: "ideia" };
+      var meta = "Respondido por " + (j.provedor === "gemini" ? "Gemini" : "Groq") + " · modelo " + j.modelo + " · tarefa: " + (nomesTarefa[j.tarefa] || j.tarefa);
+      var lista2 = carregarHistorico();
+      lista2.push({ papel: "ia", texto: j.resposta, meta: meta, data: hojeSP() });
+      salvarHistorico(lista2);
+      adicionarMsg("ia", j.resposta, meta, false);
+    }
+  }catch(e){
+    adicionarMsg("erro", "Erro de rede ao falar com a NEXA AI. Tente novamente.", "", false);
+  }
+  btn.disabled = false;
+  btn.textContent = "Enviar";
+}
+document.getElementById("entradaChat").addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviarMensagem(); }
+});
+
+// ================= Interface da conta / admin =================
+async function atualizarInterfaceConta(){
+  var logado = sessao && sessao.access_token;
+  var usuario = logado ? await usuarioAtual() : null;
+  if (logado && !usuario){
+    // Token inválido/expirado sem refresh: trata como deslogado.
+    limparSessao();
+    logado = false;
+  }
+  document.getElementById("btnConta").textContent = logado ? "Minha conta" : "Entrar";
+  document.getElementById("contaLogada").style.display = logado ? "block" : "none";
+  document.getElementById("contaForm").style.display = logado ? "none" : "block";
+  document.getElementById("chatBloqueado").style.display = logado ? "none" : "block";
+  document.getElementById("chatArea").style.display = logado ? "block" : "none";
+  document.getElementById("adminBloqueado").style.display = logado ? "none" : "block";
+  document.getElementById("adminArea").style.display = logado ? "block" : "none";
+  if (logado){
+    if (usuario && usuario.email) document.getElementById("emailLogado").textContent = usuario.email;
+    else if (sessao.user && sessao.user.email) document.getElementById("emailLogado").textContent = sessao.user.email;
+    renderizarHistorico();
+    atualizarAdmin();
+  }
+}
+function atualizarAdmin(){
+  if (!sessao || !sessao.access_token) return;
+  var lista = carregarHistorico();
+  var hoje = lista.filter(function(m){ return m.papel === "eu" && m.data === hojeSP(); }).length;
+  document.getElementById("adminUso").textContent = "Perguntas hoje (neste navegador): " + hoje + " de 10 do plano Free. Mensagens no histórico local: " + lista.length + ".";
+}
+
+// ================= Inicialização =================
+carregarSessao();
+lerHashAuth();
+atualizarInterfaceConta();
+(function(){
+  // Aviso honesto no topo: o chat só responde de verdade quando
+  // a chave da IA estiver configurada no servidor.
+  var aviso = document.getElementById("avisoChave");
+  fetch("/api/status").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d) { aviso.textContent = "Não foi possível verificar o estado dos provedores agora."; return; }
+    var algum = d.provedores.some(function(p){ return p.configurado && p.conectado; });
+    if (algum){
+      aviso.className = "alerta verde";
+      aviso.textContent = "IA conectada: " + d.provedores.filter(function(p){ return p.configurado && p.conectado; }).map(function(p){ return p.nome; }).join(" e ") + ".";
+    } else {
+      aviso.className = "alerta amarelo";
+      aviso.textContent = "Atenção: a chave da IA ainda não foi configurada. O chat vai avisar isso em vez de inventar respostas. Para ativar, cadastre GEMINI_API_KEY e/ou GROQ_API_KEY nas variáveis de ambiente do projeto na Vercel.";
+    }
+  }).catch(function(){
+    aviso.textContent = "Não foi possível verificar o estado dos provedores agora.";
+  });
+})();
+</script>
+</body>
+</html>
