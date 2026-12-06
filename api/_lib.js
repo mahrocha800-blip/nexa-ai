@@ -271,34 +271,45 @@ export const HF_MODELO = "meta-llama/Meta-Llama-3.1-8B-Instruct";
 // mais barato para o modelo (menor gasto de créditos).
 const HF_MODELO_REQUISICAO = HF_MODELO + ":cheapest";
 
-function extrairTextoGemini(dados) {
-  return (
-    dados.candidates?.[0]?.content?.parts
-      ?.map((parte) => parte.text || "")
-      .join("\n")
-      .trim() || ""
-  );
-}
-
 // Uma chamada à Gemini. Devolve { ok, texto } ou
 // { ok: false, status, cotaEsgotada }.
+//
+// TRANSPORTE (Fase 2, correção 2026-12-06): o endpoint
+// nativo :generateContent travou nas 3 tentativas de teste
+// contra o site no ar (nenhuma resposta em 20 s por tentativa,
+// 2 vezes, e 1 vez sem resposta em 58 s) — enquanto a lista
+// de modelos (/v1beta/models) com a mesma chave responde
+// rápido ("conectado" no /api/status) e as chamadas
+// OpenAI-compatíveis da Groq e do Hugging Face funcionam.
+// Por isso a Gemini usa o endpoint OFICIAL compatível com
+// OpenAI do Google (documentação oficial do Google AI:
+// "OpenAI compatibility"), base
+// https://generativelanguage.googleapis.com/v1beta/openai/
+// com chat/completions, a mesma chave do AI Studio como
+// Bearer e o mesmo modelo gemini-flash-latest. Mesma chave,
+// mesma cota gratuita, só outro caminho oficial.
+// Se este endpoint também falhar, o erro real é devolvido
+// (sem simular resposta) e o modo automático cai para a Groq.
+const GEMINI_URL_OPENAI = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+
 async function chamarGemini(apiKey, instrucaoSistema, promptUsuario) {
   try {
     const resposta = await fetchComRetry(
-      "https://generativelanguage.googleapis.com/v1beta/models/" +
-        GEMINI_MODELO +
-        ":generateContent",
+      GEMINI_URL_OPENAI,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
+          Authorization: "Bearer " + apiKey,
         },
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: instrucaoSistema }],
-          },
-          contents: [{ role: "user", parts: [{ text: promptUsuario }] }],
+          model: GEMINI_MODELO,
+          messages: [
+            { role: "system", content: instrucaoSistema },
+            { role: "user", content: promptUsuario },
+          ],
+          temperature: 0.3,
+          max_tokens: 2048,
         }),
       },
       { tentativas: 2, atrasoInicialMs: 1000, timeoutMs: 20000, statusRepetiveis: [502, 503, 504] }
@@ -311,7 +322,7 @@ async function chamarGemini(apiKey, instrucaoSistema, promptUsuario) {
       };
     }
     const dados = await resposta.json();
-    const texto = extrairTextoGemini(dados);
+    const texto = (dados.choices?.[0]?.message?.content || "").trim();
     if (!texto) return { ok: false, status: 502, cotaEsgotada: false };
     return { ok: true, texto };
   } catch {
