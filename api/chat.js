@@ -17,6 +17,18 @@
 // - Hugging Face: se a conta não tiver créditos (HTTP 402),
 //   responde com mensagem clara sobre comprar créditos ou
 //   assinar o PRO — conta gratuita não inclui créditos.
+//
+// Fase 2:
+// - MEMORY: o corpo pode trazer "memoria" — uma lista de itens
+//   que o próprio usuário escreveu e escolheu usar (no máximo
+//   10 itens, 200 caracteres cada, 2.000 no total). Os itens
+//   são incluídos como contexto real na instrução do sistema e
+//   a resposta informa quantos foram usados. A memória fica
+//   salva só no navegador do usuário (localStorage); o servidor
+//   não guarda nada.
+// - OPTIMIZER: a resposta traz "tokensEstimados" (pergunta,
+//   resposta e total), uma estimativa honesta por caracteres
+//   (~4 caracteres por token), declarada como estimativa.
 import {
   ipDoCliente,
   verificarTokenSupabase,
@@ -24,6 +36,7 @@ import {
   dataHojeSP,
   responderLimite,
   gerarTextoIA,
+  estimarTokens,
 } from "./_lib.js";
 
 export const maxDuration = 60;
@@ -79,7 +92,7 @@ export default async function handler(req, res) {
     });
   }
 
-  const { mensagem, tarefa, modelo } = req.body || {};
+  const { mensagem, tarefa, modelo, memoria } = req.body || {};
 
   if (
     typeof mensagem !== "string" ||
@@ -90,6 +103,19 @@ export default async function handler(req, res) {
       error: "Digite uma mensagem válida de até 4.000 caracteres.",
     });
   }
+
+  // MEMORY (Fase 2): itens que o próprio usuário escreveu e
+  // escolheu enviar. Limite rígido para ninguém inflar o
+  // prompt: no máximo 10 itens, 200 caracteres cada, 2.000
+  // no total. Qualquer outra coisa é ignorada.
+  const itensMemoria = Array.isArray(memoria)
+    ? memoria
+        .filter((item) => typeof item === "string" && item.trim())
+        .slice(0, 10)
+        .map((item) => item.trim().slice(0, 200))
+    : [];
+  const memoriaTexto = itensMemoria.join("\n- ").slice(0, 2000);
+  const memoriaUsada = itensMemoria.length > 0;
 
   const tarefaEscolhida = TAREFAS_VALIDAS.includes(tarefa)
     ? tarefa
@@ -141,8 +167,13 @@ export default async function handler(req, res) {
   }
 
   try {
+    const instrucao = memoriaUsada
+      ? INSTRUCOES_POR_TAREFA[tarefaFinal] +
+        "\n\nContexto salvo pelo próprio usuário (use quando for relevante, sem inventar nada além do que está escrito aqui):\n- " +
+        memoriaTexto
+      : INSTRUCOES_POR_TAREFA[tarefaFinal];
     const resultado = await gerarTextoIA({
-      instrucaoSistema: INSTRUCOES_POR_TAREFA[tarefaFinal],
+      instrucaoSistema: instrucao,
       promptUsuario: mensagem.trim(),
       modeloPreferido: modeloEscolhido,
     });
@@ -173,12 +204,26 @@ export default async function handler(req, res) {
     }
 
     // Registro da escolha do NEXA BRAIN v1: quem respondeu.
+    // tokensEstimados é uma ESTIMATIVA por caracteres
+    // (~4 caracteres por token) — não é a contagem exata do
+    // provedor. Serve para o usuário acompanhar o uso do dia
+    // (OPTIMIZER, Fase 2).
+    const tokensPergunta = estimarTokens(mensagem.trim());
+    const tokensResposta = estimarTokens(resultado.texto);
     return res.status(200).json({
       resposta: resultado.texto,
       provedor: resultado.provedor,
       modelo: resultado.modelo,
       tarefa: tarefaFinal,
       modeloEscolhido,
+      memoriaUsada,
+      itensMemoria: itensMemoria.length,
+      tokensEstimados: {
+        pergunta: tokensPergunta,
+        resposta: tokensResposta,
+        total: tokensPergunta + tokensResposta,
+        estimativa: true,
+      },
     });
   } catch (erro) {
     return res.status(500).json({

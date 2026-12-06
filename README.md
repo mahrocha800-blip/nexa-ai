@@ -1,6 +1,13 @@
-# NEXA AI — Fase 1 + Hugging Face (Fase 2, MULTI-AI)
+# NEXA AI — Fase 2: MULTI-AI, VERIFY, MEMORY, OPTIMIZER
 
 Plataforma de integração, comparação e uso de vários modelos de inteligência artificial. Dona: Mailza Rocha de Jesus (mahrocha800@gmail.com).
+
+## Fase 2 — MULTI-AI completo, VERIFY, MEMORY, OPTIMIZER
+
+- **MULTI-AI completo:** seleção manual de provedor (Gemini / Groq / Hugging Face) e modo automático com a cadeia de fallback Gemini → Groq → Hugging Face. Cada resposta informa o provedor e o modelo reais que responderam. O `/api/status` mostra o estado real de cada provedor, e o site deixa claro quais estão conectados de verdade e quais estão indisponíveis ou sem créditos.
+- **VERIFY (comparação e avaliação):** `POST /api/verify` envia a mesma pergunta a 2 ou mais provedores (chamadas reais, em paralelo) e devolve as respostas lado a lado, com avaliação honesta por critérios simples e explícitos: se o provedor respondeu (com o motivo real da falha), tempo de resposta, tamanho da resposta e aderência lexical à pergunta. A avaliação é automática e objetiva — não é nota de qualidade dada por outra IA. Login obrigatório e quota do plano Free respeitada: cada provedor consultado consome 1 pergunta da quota diária de 10. Seção "Comparar" no site.
+- **MEMORY (memória controlada pelo usuário):** o usuário salva fatos e preferências que ele mesmo escreve, vê a lista, apaga item por item ou tudo, e liga/desliga o uso da memória no chat. Quando ligada, os itens são incluídos como contexto real nas chamadas de chat (o servidor informa quantos itens foram usados). Armazenamento em localStorage — a memória fica só neste navegador, sem sincronização em nuvem. Nada de memória implícita ou automática. Seção "Memória" no site e envio dos itens no corpo de `POST /api/chat` (campo `memoria`, no máximo 10 itens de 200 caracteres).
+- **OPTIMIZER (custo/tokens):** estimativa honesta de tokens por pergunta/resposta (~4 caracteres por token, declarada como estimativa), registro local do uso do dia (perguntas e tokens estimados por provedor) e sugestão do provedor gratuito disponível mais econômico — sem inventar preços em R$ ou US$. O site diz que o uso é dentro das cotas gratuitas dos provedores e remete às tabelas oficiais. As respostas de `POST /api/chat` e `POST /api/verify` trazem `tokensEstimados`. Consumo visível no chat e na seção "Uso" do site.
 
 ## Fase 1 — fundação + chat com integração real
 
@@ -26,24 +33,21 @@ Plataforma de integração, comparação e uso de vários modelos de inteligênc
 - Sem nenhuma chave de IA configurada, o chat responde 503 avisando que a IA não foi configurada — nunca inventa resposta nem simula IA.
 - Nenhum dado fictício, preço inventado ou comparação sem fonte.
 
-## Configuração pendente (a Mah precisa fazer)
+## Configuração (estado em 2026-12-06)
 
-1. **Cadastrar as chaves de IA** nas variáveis de ambiente do projeto `nexa-ai` na Vercel (Production):
-   - `GEMINI_API_KEY` — chave gratuita do Google AI Studio.
-   - `GROQ_API_KEY` — chave gratuita do Groq.
-   - `HF_TOKEN` — token do Hugging Face (fine-grained, permissão "Make calls to Inference Providers"). **Atenção:** o token sozinho não basta — a conta gratuita do Hugging Face não inclui créditos de Inference Providers; sem créditos comprados ou PRO, o Hugging Face devolve 402 (ver seção "Hugging Face" acima).
-   
-   Sem nenhuma das três, o site carrega e o login funciona, mas o chat responde que a IA não foi configurada.
+1. **Chaves de IA** — ✅ `GEMINI_API_KEY` e `GROQ_API_KEY` cadastradas nas variáveis de ambiente do projeto `nexa-ai` na Vercel (Production) e confirmadas conectadas pelo `/api/status`.
+   - `HF_TOKEN` — não cadastrado (decisão da Mah: não assinar o PRO do Hugging Face por enquanto). **Atenção:** o token sozinho não basta — a conta gratuita do Hugging Face não inclui créditos de Inference Providers; sem créditos comprados ou PRO, o Hugging Face devolve 402 (ver seção "Hugging Face" acima).
 2. **Adicionar a URL do site** nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para o site da NEXA AI.
 3. **Repositório GitHub e deploy automático** — ✅ feito em 2026-12-05: repositório `mahrocha800-blip/nexa-ai` (público) criado e ligado ao projeto Vercel `nexa-ai` (branch main, deploy automático a cada push).
 
 ## Arquitetura
 
-- `index.html` — SPA (mobile-first, pt-BR, violeta escuro + ciano).
-- `api/chat.js` — POST /api/chat (login obrigatório, limites, NEXA BRAIN v1).
+- `index.html` — SPA (mobile-first, pt-BR, violeta escuro + ciano). Seções: Início, Chat, Comparar (VERIFY), Memória (MEMORY), Uso (OPTIMIZER), Provedores, Planos, Admin, Minha conta.
+- `api/chat.js` — POST /api/chat (login obrigatório, limites, NEXA BRAIN v1, MEMORY, tokens estimados).
+- `api/verify.js` — POST /api/verify (VERIFY: mesma pergunta a 2+ provedores, em paralelo, com avaliação objetiva).
 - `api/status.js` — GET /api/status (estado real dos provedores).
-- `api/_lib.js` — verificação do JWT do Supabase, rate limiting, fetch com retry, `gerarTextoIA()` (Gemini → Groq → Hugging Face), `verificarProvedor()`.
-- `manifest.json`, `logo.jpg`, `icon-192.png`, `icon-512.png` — PWA básico (sem service worker na Fase 1). Logomarca enviada pela Mah.
+- `api/_lib.js` — verificação do JWT do Supabase, rate limiting, fetch com retry, `gerarTextoIA()` (Gemini → Groq → Hugging Face), `gerarParaProvedor()`, `verificarProvedor()`, `estimarTokens()`, `medirAderencia()`.
+- `manifest.json`, `logo.jpg`, `icon-192.png`, `icon-512.png` — PWA básico (sem service worker). Logomarca enviada pela Mah.
 
 ## Desenvolvimento local
 
@@ -51,7 +55,7 @@ Site estático + Vercel Serverless Functions. Não há build: basta fazer deploy
 
 ## Próximas fases (não implementadas)
 
-- Fase 2 (em andamento): MULTI-AI completo — ✅ Hugging Face integrado como terceiro provedor; faltam VERIFY (comparação de respostas), MEMORY, OPTIMIZER.
+- Fase 2 (entregue em 2026-12-06): MULTI-AI completo, VERIFY, MEMORY, OPTIMIZER — relatório em `relatorio-fase-2-2026-12-06.md`.
 - Fase 3: planos comerciais e pagamentos (só com autorização e testes).
 - Fase 4: aplicativos móveis.
 - Auditoria final antes de qualquer comercialização.

@@ -410,6 +410,90 @@ async function chamarHF(instrucaoSistema, promptUsuario) {
   }
 }
 
+// ------------------------------------------------------------
+// Estimativa honesta de tokens (OPTIMIZER, Fase 2).
+// Aproximação por caracteres: ~4 caracteres por token (regra
+// comum para português/inglês em modelos atuais). É uma
+// ESTIMATIVA declarada como tal — não é a contagem exata do
+// provedor, que não é exposta de graça nas respostas. Serve
+// para o usuário acompanhar o uso do dia, não para cobrança
+// (não há cobrança nesta fase).
+// ------------------------------------------------------------
+export function estimarTokens(texto) {
+  if (typeof texto !== "string" || !texto) return 0;
+  return Math.max(1, Math.ceil(texto.length / 4));
+}
+
+// Palavras irrelevantes (português) ignoradas na medida de
+// aderência — artigos, preposições e verbos comuns.
+const PALAVRAS_IGNORADAS = new Set([
+  "para", "como", "qual", "quais", "onde", "quando", "porque", "porquê",
+  "sobre", "entre", "isso", "isto", "essa", "esse", "esta", "este",
+  "mais", "menos", "muito", "pouco", "fazer", "ser", "ter", "estar",
+  "pode", "podem", "deve", "devem", "quero", "preciso", "gostaria",
+  "me", "minha", "meu", "suas", "seus", "sua", "seu", "com", "sem",
+  "por", "pelo", "pela", "pelos", "pelas", "dos", "das", "nos", "nas",
+  "uma", "uns", "umas", "que", "não", "sim", "também", "agora", "hoje",
+  "você", "voce", "ela", "ele", "eles", "elas", "isso", "disso",
+]);
+
+// Medida simples e explícita de aderência lexical (VERIFY):
+// quantas das palavras relevantes da pergunta aparecem na
+// resposta. Devolve { palavrasChave, encontradas, aderencia }
+// com aderencia de 0 a 1, ou null quando a pergunta não tem
+// palavra relevante. Não é nota de qualidade — só verifica se
+// a resposta fala dos termos da pergunta.
+export function medirAderencia(pergunta, resposta) {
+  const palavras = (pergunta || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((p) => p.length >= 4 && !PALAVRAS_IGNORADAS.has(p));
+  const unicas = [...new Set(palavras)];
+  if (!unicas.length) return null;
+  const texto = (resposta || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const encontradas = unicas.filter((p) => texto.includes(p)).length;
+  return {
+    palavrasChave: unicas.length,
+    encontradas,
+    aderencia: encontradas / unicas.length,
+  };
+}
+
+// Gera texto com UM provedor específico ("gemini", "groq" ou
+// "huggingface"). Devolve { texto, provedor, modelo } ou
+// { erro, ... } com a causa real da falha (sem-chave, 402 sem
+// créditos do Hugging Face, etc.). Usado pelo chat (modo
+// manual e automático) e pelo VERIFY (um provedor por vez).
+export async function gerarParaProvedor(provedor, instrucaoSistema, promptUsuario) {
+  if (provedor === "gemini") {
+    const chave = process.env.GEMINI_API_KEY;
+    if (!chave) return { erro: "sem-chave-gemini" };
+    const g = await chamarGemini(chave, instrucaoSistema, promptUsuario);
+    if (g.ok) return { texto: g.texto, provedor: "gemini", modelo: GEMINI_MODELO };
+    return { erro: "gemini", cotaEsgotada: !!g.cotaEsgotada, status: g.status };
+  }
+  if (provedor === "groq") {
+    const q = await chamarGroq(instrucaoSistema, promptUsuario);
+    if (q.ok) return { texto: q.texto, provedor: "groq", modelo: q.modelo };
+    if (q.semChave) return { erro: "sem-chave-groq" };
+    return { erro: "groq", status: q.status };
+  }
+  if (provedor === "huggingface") {
+    const h = await chamarHF(instrucaoSistema, promptUsuario);
+    if (h.ok) return { texto: h.texto, provedor: "huggingface", modelo: h.modelo };
+    if (h.semChave) return { erro: "sem-chave-hf" };
+    if (h.semCreditos) return { erro: "hf-sem-creditos" };
+    return { erro: "huggingface", status: h.status };
+  }
+  return { erro: "provedor-invalido" };
+}
+
 // Gera texto com a IA.
 // - modeloPreferido "gemini", "groq" ou "huggingface": tenta só
 //   esse provedor.
@@ -436,27 +520,9 @@ export async function gerarTextoIA({
     return { erro: "sem-chave", cotaEsgotada: false };
   }
 
-  const tentarGemini = async () => {
-    if (!chaveGemini) return { erro: "sem-chave-gemini" };
-    const g = await chamarGemini(chaveGemini, instrucaoSistema, promptUsuario);
-    if (g.ok) return { texto: g.texto, provedor: "gemini", modelo: GEMINI_MODELO };
-    return { erro: "gemini", cotaEsgotada: !!g.cotaEsgotada, status: g.status };
-  };
-
-  const tentarGroq = async () => {
-    const q = await chamarGroq(instrucaoSistema, promptUsuario);
-    if (q.ok) return { texto: q.texto, provedor: "groq", modelo: q.modelo };
-    if (q.semChave) return { erro: "sem-chave-groq" };
-    return { erro: "groq", status: q.status };
-  };
-
-  const tentarHF = async () => {
-    const h = await chamarHF(instrucaoSistema, promptUsuario);
-    if (h.ok) return { texto: h.texto, provedor: "huggingface", modelo: h.modelo };
-    if (h.semChave) return { erro: "sem-chave-hf" };
-    if (h.semCreditos) return { erro: "hf-sem-creditos" };
-    return { erro: "huggingface", status: h.status };
-  };
+  const tentarGemini = () => gerarParaProvedor("gemini", instrucaoSistema, promptUsuario);
+  const tentarGroq = () => gerarParaProvedor("groq", instrucaoSistema, promptUsuario);
+  const tentarHF = () => gerarParaProvedor("huggingface", instrucaoSistema, promptUsuario);
 
   if (modeloPreferido === "gemini") return tentarGemini();
   if (modeloPreferido === "groq") return tentarGroq();

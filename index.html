@@ -78,10 +78,13 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 <body>
 <header>
   <div class="topo">
-    <a class="logo" href="#" onclick="mostrar('inicio');return false;"><img class="mark" src="icon-192.png" alt="NEXA AI"><span>NEXA AI<small>FASE 1</small></span></a>
+    <a class="logo" href="#" onclick="mostrar('inicio');return false;"><img class="mark" src="icon-192.png" alt="NEXA AI"><span>NEXA AI<small>FASE 2</small></span></a>
     <nav>
       <button data-nav="inicio" class="ativo" onclick="mostrar('inicio')">Início</button>
       <button data-nav="chat" onclick="mostrar('chat')">Chat</button>
+      <button data-nav="comparar" onclick="mostrar('comparar')">Comparar</button>
+      <button data-nav="memoria" onclick="mostrar('memoria')">Memória</button>
+      <button data-nav="uso" onclick="mostrar('uso')">Uso</button>
       <button data-nav="provedores" onclick="mostrar('provedores')">Provedores</button>
       <button data-nav="planos" onclick="mostrar('planos')">Planos</button>
       <button data-nav="admin" onclick="mostrar('admin')">Admin</button>
@@ -98,6 +101,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <p class="muted">A NEXA AI conecta diferentes modelos de inteligência artificial, compara e escolhe o melhor para cada tarefa — sem você precisar assinar vários serviços.</p>
   <div class="linha">
     <button class="btn" onclick="irParaChat()">Começar a conversar</button>
+    <button class="btn secundario" onclick="mostrar('comparar')">Comparar modelos</button>
     <button class="btn secundario" onclick="mostrar('provedores')">Ver provedores</button>
     <a class="btn secundario" href="#como-usar">Como usar</a>
   </div>
@@ -106,8 +110,10 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <h2>O que é a NEXA AI?</h2>
   <div class="grade">
     <div class="card"><h3>🧠 NEXA BRAIN</h3><p>Orquestrador que entende a sua tarefa — pergunta, texto, código ou ideia — e escolhe o modelo mais adequado. Você também pode escolher o modelo manualmente.</p></div>
-    <div class="card"><h3>🔌 MULTI-AI</h3><p>Arquitetura para conectar vários provedores oficiais. Google Gemini, Groq e Hugging Face (Fase 2), com o estado da conexão verificado de verdade.</p></div>
-    <div class="card"><h3>💰 OPTIMIZER</h3><p>Limites claros por plano e por dia, para ninguém gastar além do autorizado. O plano Free da Fase 1 permite 10 perguntas por dia.</p></div>
+    <div class="card"><h3>🔌 MULTI-AI</h3><p>Google Gemini, Groq e Hugging Face conectados de verdade, com o estado da conexão verificado pelo servidor. Escolha manual ou modo automático (Gemini → Groq → Hugging Face).</p></div>
+    <div class="card"><h3>⚖️ VERIFY</h3><p>Envia a mesma pergunta a 2 ou mais modelos e mostra as respostas lado a lado, com uma avaliação honesta por critérios simples — tempo, tamanho e aderência à pergunta.</p></div>
+    <div class="card"><h3>🧠 MEMORY</h3><p>Você salva fatos e preferências (nome, negócio, tom preferido) e escolhe se o chat usa essa memória. Fica só neste navegador — nada é enviado sem você pedir.</p></div>
+    <div class="card"><h3>💰 OPTIMIZER</h3><p>Estimativa honesta de tokens por pergunta e registro do uso do dia por provedor, dentro das cotas gratuitas. Sem preços inventados: o uso é gratuito e a sugestão é usar o provedor gratuito disponível.</p></div>
     <div class="card"><h3>🔒 SEGURANÇA</h3><p>Login real, chaves protegidas no servidor e limite de uso por conta. Nada de simulação: se a IA não estiver configurada, o site avisa.</p></div>
   </div>
 
@@ -118,21 +124,25 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
     <div class="passo"><b>3</b><div><strong>Abra o Chat</strong> — no menu, toque em "Chat".</div></div>
     <div class="passo"><b>4</b><div><strong>Escolha a tarefa e o modelo</strong> — tarefa: Automático, Pergunta, Texto, Código ou Ideia. Modelo: Automático, Gemini, Groq ou Hugging Face. Pode deixar tudo no automático.</div></div>
     <div class="passo"><b>5</b><div><strong>Digite sua pergunta</strong> e toque em "Enviar".</div></div>
-    <div class="passo"><b>6</b><div><strong>Leia a resposta</strong> — abaixo de cada resposta aparece qual provedor e modelo respondeu. O histórico fica salvo neste navegador.</div></div>
-    <div class="passo"><b>7</b><div><strong>Acompanhe os provedores</strong> — na aba "Provedores" você vê se o Gemini, a Groq e o Hugging Face estão conectados. E lembre: no plano Free são <strong>10 perguntas por dia</strong>.</div></div>
+    <div class="passo"><b>6</b><div><strong>Leia a resposta</strong> — abaixo de cada resposta aparece qual provedor e modelo respondeu, e a estimativa de tokens usados. O histórico fica salvo neste navegador.</div></div>
+    <div class="passo"><b>7</b><div><strong>Compare modelos (VERIFY)</strong> — na aba "Comparar", a mesma pergunta vai para 2 ou mais modelos e as respostas aparecem lado a lado.</div></div>
+    <div class="passo"><b>8</b><div><strong>Use a memória (MEMORY)</strong> — na aba "Memória", salve fatos e preferências para o chat lembrar. Você liga, desliga e apaga quando quiser.</div></div>
+    <div class="passo"><b>9</b><div><strong>Acompanhe o uso (OPTIMIZER)</strong> — na aba "Uso" você vê quantas perguntas e tokens (estimados) já usou hoje, por provedor. E lembre: no plano Free são <strong>10 perguntas por dia</strong> — uma comparação com 3 modelos consome 3.</div></div>
   </div>
   <div class="alerta amarelo"><strong>Atenção ao Hugging Face:</strong> a conta gratuita do Hugging Face não inclui créditos — ele só responde com créditos comprados ou com o PRO (US$ 9/mês). Sem créditos, o chat usa o Gemini e a Groq, que são gratuitos.</div>
 
   <h2>O que vem nas próximas fases</h2>
-  <p class="muted">Comparação lado a lado entre modelos (VERIFY), memória de contexto controlada por você (MEMORY), otimização de custos (OPTIMIZER), planos pagos (PLANOS) e aplicativos móveis. Nada disso existe ainda — esta página só anuncia o que já está no ar ou o que está claramente marcado como "em breve".</p>
+  <p class="muted">Planos pagos (PLANOS) e aplicativos móveis. A comparação entre modelos (VERIFY), a memória controlada por você (MEMORY) e a otimização de custos (OPTIMIZER) já estão no ar nesta Fase 2. Nada aqui é cobrado — esta página só anuncia o que já está no ar ou o que está claramente marcado como "em breve".</p>
 </section>
 
 <!-- ============ CHAT ============ -->
 <section id="chat">
   <h2>Chat NEXA AI</h2>
-  <p class="muted">Faça login para conversar. Plano Free da Fase 1: 10 perguntas por dia.</p>
+  <p class="muted">Faça login para conversar. Plano Free: 10 perguntas por dia.</p>
   <div id="chatBloqueado" class="alerta amarelo">Você precisa <a href="#" onclick="mostrar('conta');return false;">entrar ou criar uma conta</a> para usar o chat.</div>
   <div id="chatArea" style="display:none">
+    <p class="pequeno muted" id="chatProvedores">Verificando provedores...</p>
+    <p class="pequeno" id="chatMemoriaAviso" style="display:none"></p>
     <div class="controles">
       <div>
         <label for="selTarefa">Tarefa (NEXA BRAIN)</label>
@@ -150,7 +160,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
           <option value="automatico">Automático — Gemini, com Groq e Hugging Face de reserva</option>
           <option value="gemini">Gemini (Google)</option>
           <option value="groq">Groq</option>
-          <option value="huggingface">Hugging Face (Llama 3.1 8B)</option>
+          <option value="huggingface">Hugging Face (Llama 3.1 8B) — sem créditos na conta gratuita</option>
         </select>
       </div>
     </div>
@@ -162,9 +172,75 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
       </div>
       <div class="linha">
         <span class="pequeno muted" id="contadorDia"></span>
+        <span class="pequeno muted" id="usoDiaChat"></span>
         <button class="btn secundario" style="padding:8px 12px;font-size:13px" onclick="limparHistorico()">Limpar histórico</button>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ COMPARAR (VERIFY) ============ -->
+<section id="comparar">
+  <h2>Comparar modelos (VERIFY)</h2>
+  <p class="muted">A mesma pergunta vai para 2 ou mais modelos de verdade, e as respostas aparecem lado a lado. Cada comparação consome 1 pergunta da quota diária do plano Free (10/dia) por modelo consultado.</p>
+  <div id="compararBloqueado" class="alerta amarelo">Você precisa <a href="#" onclick="mostrar('conta');return false;">entrar ou criar uma conta</a> para comparar modelos.</div>
+  <div id="compararArea" style="display:none">
+    <div class="card">
+      <label for="entradaComparar">Pergunta para todos os modelos</label>
+      <textarea id="entradaComparar" rows="3" placeholder="Digite a pergunta que você quer comparar..."></textarea>
+      <p class="pequeno muted">Modelos para comparar (só aparecem os configurados; o Hugging Face só responde com créditos ou PRO):</p>
+      <div class="linha" id="compararProvedores">
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cmpGemini" checked style="width:auto"> Gemini</label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cmpGroq" checked style="width:auto"> Groq</label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cmpHF" style="width:auto"> Hugging Face</label>
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <button class="btn" id="btnComparar" onclick="compararModelos()">Comparar respostas</button>
+        <span class="pequeno muted" id="compararStatus"></span>
+      </div>
+    </div>
+    <div id="compararResultado"></div>
+  </div>
+</section>
+
+<!-- ============ MEMÓRIA (MEMORY) ============ -->
+<section id="memoria">
+  <h2>Memória (MEMORY)</h2>
+  <p class="muted">Salve fatos e preferências para o chat lembrar — por exemplo, seu nome, seu negócio ou o tom que você prefere. Só o que você escrever aqui é usado, e só quando você ligar. Nada é salvo sem você pedir.</p>
+  <div class="alerta ciano">A memória fica salva <strong>apenas neste navegador</strong> (localStorage). Ela não é sincronizada com outros aparelhos nem com a nuvem — se você trocar de aparelho ou limpar os dados do navegador, a memória some.</div>
+  <div class="card">
+    <label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input type="checkbox" id="memoriaLigada" onchange="alternarMemoria()" style="width:auto"> <strong>Usar a memória no chat</strong></label>
+    <p class="pequeno muted" id="memoriaEstado">A memória está desligada.</p>
+    <label for="entradaMemoria">Adicionar um fato ou preferência (até 200 caracteres)</label>
+    <div class="linha">
+      <textarea id="entradaMemoria" rows="2" placeholder="Ex.: Meu nome é Mailza, tenho uma loja de e-books em Macaúbas-BA e prefiro respostas curtas e diretas."></textarea>
+      <button class="btn" onclick="adicionarMemoria()">Salvar</button>
+    </div>
+    <h3>Itens salvos</h3>
+    <div id="listaMemoria"></div>
+    <div class="linha" style="margin-top:10px">
+      <button class="btn secundario" onclick="apagarTodaMemoria()">Apagar toda a memória</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ USO (OPTIMIZER) ============ -->
+<section id="uso">
+  <h2>Uso e economia (OPTIMIZER)</h2>
+  <p class="muted">Quanto você já usou hoje, por provedor, e qual provedor gratuito usar. Os tokens são uma <strong>estimativa</strong> (~4 caracteres por token) — não é a contagem exata do provedor. Não há cobrança: o uso é feito dentro das cotas gratuitas dos provedores.</p>
+  <div class="card">
+    <h3>Uso hoje (neste navegador)</h3>
+    <div id="usoResumo"><p class="muted">Nenhuma pergunta feita hoje neste navegador.</p></div>
+    <table id="usoTabela" style="display:none">
+      <thead><tr><th>Provedor</th><th>Perguntas</th><th>Tokens estimados</th></tr></thead>
+      <tbody id="usoTabelaCorpo"></tbody>
+    </table>
+    <p class="pequeno muted">A contagem do servidor (quota do plano Free: 10 perguntas/dia) é separada e vale para a conta, em qualquer aparelho. A contagem desta página é só local, neste navegador.</p>
+  </div>
+  <div class="card">
+    <h3>Sugestão do provedor mais econômico</h3>
+    <p id="usoSugestao">Verificando provedores...</p>
+    <p class="pequeno muted">O uso é feito dentro das cotas gratuitas dos provedores (Gemini e Groq têm planos gratuitos). Não exibimos preços em R$ ou US$ aqui porque os valores mudam com frequência — consulte a tabela oficial de cada provedor antes de contratar qualquer plano pago. A NEXA AI não cobra nada nesta fase.</p>
   </div>
 </section>
 
@@ -176,7 +252,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <div id="listaProvedores" class="grade"></div>
   <div class="card">
     <h3>Preços</h3>
-    <p>Na Fase 1, o uso é feito dentro das cotas gratuitas dos provedores (Gemini e Groq têm planos gratuitos). Não exibimos tabela de preços aqui porque os valores mudam com frequência — consulte a tabela oficial de cada provedor antes de contratar qualquer plano pago. A NEXA AI não cobra nada nesta fase.</p>
+    <p>Na Fase 2, o uso é feito dentro das cotas gratuitas dos provedores (Gemini e Groq têm planos gratuitos). Não exibimos tabela de preços aqui porque os valores mudam com frequência — consulte a tabela oficial de cada provedor antes de contratar qualquer plano pago. A NEXA AI não cobra nada nesta fase.</p>
     <p><strong>Hugging Face — atenção:</strong> a conta gratuita do Hugging Face <strong>não inclui créditos</strong> de Inference Providers (página oficial de preços). Para o Hugging Face responder, é preciso comprar créditos ou assinar o PRO (US$ 9/mês, inclui US$ 2 de créditos). Por isso ele é a última opção do modo automático, depois de Gemini e Groq.</p>
   </div>
 </section>
@@ -184,11 +260,11 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 <!-- ============ PLANOS ============ -->
 <section id="planos">
   <h2>Planos</h2>
-  <p class="muted">Na Fase 1, só o plano Free está ativo. Os outros planos ainda não existem — os preços serão definidos e anunciados antes de qualquer cobrança. <strong>Não há cobrança real nesta versão.</strong></p>
+  <p class="muted">Na Fase 2, só o plano Free está ativo — e ele já inclui o chat, a comparação entre modelos (VERIFY), a memória (MEMORY) e o acompanhamento de uso (OPTIMIZER). Os outros planos ainda não existem — os preços serão definidos e anunciados antes de qualquer cobrança. <strong>Não há cobrança real nesta versão.</strong></p>
   <div class="grade">
-    <div class="card"><h3>Free — R$ 0</h3><p><span class="etiqueta verde">Ativo</span></p><p>10 perguntas por dia no chat. Modelos Gemini, Groq e Hugging Face (quando configurados). Histórico local no navegador.</p></div>
-    <div class="card"><h3>Start</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Mais perguntas por dia e comparação entre modelos. Preço a definir.</p></div>
-    <div class="card"><h3>Pro</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Verificação de respostas (VERIFY), memória (MEMORY) e otimização de custos (OPTIMIZER). Preço a definir.</p></div>
+    <div class="card"><h3>Free — R$ 0</h3><p><span class="etiqueta verde">Ativo</span></p><p>10 perguntas por dia no chat (uma comparação com 3 modelos consome 3). Modelos Gemini, Groq e Hugging Face (quando configurados). Comparação de modelos (VERIFY), memória (MEMORY) e uso estimado (OPTIMIZER). Histórico local no navegador.</p></div>
+    <div class="card"><h3>Start</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Mais perguntas por dia. Preço a definir.</p></div>
+    <div class="card"><h3>Pro</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Limites maiores e recursos para uso profissional. Preço a definir.</p></div>
     <div class="card"><h3>Business</h3><p><span class="etiqueta amarelo">Em breve</span></p><p>Para equipes: vários usuários, limites maiores e painel financeiro. Preço a definir.</p></div>
   </div>
 </section>
@@ -196,7 +272,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 <!-- ============ ADMIN ============ -->
 <section id="admin">
   <h2>Administração</h2>
-  <p class="muted">Painel básico da Fase 1. O painel completo (receita, custos por provedor, usuários e assinaturas) chega nas próximas fases.</p>
+  <p class="muted">Painel básico da Fase 2. O painel completo (receita, custos por provedor, usuários e assinaturas) chega nas próximas fases.</p>
   <div id="adminBloqueado" class="alerta amarelo">Faça login para ver a administração.</div>
   <div id="adminArea" style="display:none">
     <div class="card">
@@ -206,14 +282,15 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
     <div class="card">
       <h3>Uso neste navegador (hoje)</h3>
       <p id="adminUso" class="muted">—</p>
-      <p class="pequeno muted">O histórico e a contagem ficam salvos apenas neste navegador (localStorage). Não há banco de uso por usuário na Fase 1.</p>
+      <p class="pequeno muted">O histórico e a contagem ficam salvos apenas neste navegador (localStorage). Não há banco de uso por usuário na Fase 2.</p>
     </div>
     <div class="card">
-      <h3>Pendências da Fase 1</h3>
+      <h3>Pendências</h3>
       <ul>
-        <li>Cadastrar as chaves <b>GEMINI_API_KEY</b> e <b>GROQ_API_KEY</b> nas variáveis de ambiente do projeto na Vercel — sem elas, o chat responde que a IA não foi configurada.</li>
-        <li>Cadastrar o token <b>HF_TOKEN</b> (Hugging Face) nas variáveis de ambiente — sem ele, o Hugging Face aparece como "não configurado". Atenção: a conta gratuita do Hugging Face não inclui créditos de Inference Providers; sem créditos comprados ou PRO, o Hugging Face responde que não há créditos.</li>
-        <li>Adicionar a URL deste site nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para cá.</li>
+        <li><b>GEMINI_API_KEY</b> e <b>GROQ_API_KEY</b> — ✅ cadastradas na Vercel e confirmadas conectadas pelo /api/status.</li>
+        <li><b>HF_TOKEN</b> (Hugging Face) — não cadastrado. Atenção: a conta gratuita do Hugging Face não inclui créditos de Inference Providers; sem créditos comprados ou PRO, o Hugging Face responde que não há créditos. Decisão da Mah: não assinar o PRO por enquanto.</li>
+        <li>Adicionar a URL deste site nas URLs de redirecionamento do Supabase (Authentication → URL Configuration), para o link de confirmação de e-mail voltar para cá — hoje o link de confirmação redireciona para o site do RH DIGITAL.</li>
+        <li>E-mails do Supabase com limite de taxa (429 over_email_send_rate_limit) — cadastro de conta nova pode falhar; retestar periodicamente.</li>
       </ul>
     </div>
   </div>
@@ -225,7 +302,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
   <div id="contaLogada" style="display:none">
     <div class="card">
       <p>Logado como <b id="emailLogado"></b></p>
-      <p class="muted pequeno">Plano atual: Free (único plano ativo na Fase 1).</p>
+      <p class="muted pequeno">Plano atual: Free (único plano ativo na Fase 2).</p>
       <button class="btn secundario" onclick="sair()">Sair da conta</button>
     </div>
   </div>
@@ -258,7 +335,7 @@ footer{max-width:1080px;margin:0 auto;padding:20px 14px 40px;color:var(--muted);
 
 </main>
 <footer>
-  <p><strong>NEXA AI — Fase 1 + Hugging Face (Fase 2, MULTI-AI).</strong> Fundação + chat com integração real (Gemini, Groq e Hugging Face). Sem cobrança real. Criado por Mailza Rocha de Jesus.</p>
+  <p><strong>NEXA AI — Fase 2: MULTI-AI, VERIFY, MEMORY e OPTIMIZER.</strong> Chat com integração real (Gemini e Groq conectados; Hugging Face sem créditos na conta gratuita). Sem cobrança real. Criado por Mailza Rocha de Jesus.</p>
   <p>Honestidade: Gemini, Groq e Hugging Face são os provedores integrados. OpenAI, Anthropic e outros provedores estão marcados como "em breve" e não têm integração nesta fase. O Hugging Face só gera respostas com créditos comprados ou PRO — conta gratuita não inclui créditos. Nenhum dado fictício é apresentado como real.</p>
   <p><a href="privacidade.html">Política de Privacidade</a></p>
 </footer>
@@ -390,6 +467,10 @@ function mostrar(id){
   document.querySelectorAll("nav button").forEach(function(b){ b.classList.toggle("ativo", b.getAttribute("data-nav") === id); });
   if (id === "provedores") carregarStatus(false);
   if (id === "admin") atualizarAdmin();
+  if (id === "memoria") renderizarMemoria();
+  if (id === "uso"){ renderizarUso(); carregarStatus(false); }
+  if (id === "comparar") carregarStatus(false);
+  if (id === "chat"){ renderizarMemoria(); atualizarAvisoMemoriaChat(); carregarStatus(false); }
   window.scrollTo(0, 0);
 }
 function irParaChat(){
@@ -436,6 +517,15 @@ async function carregarStatus(forcar){
   if (ap){
     ap.innerHTML = reais.map(function(p){ return "<p>" + esc(p.nome) + ": <b>" + esc(p.estado) + "</b></p>"; }).join("");
   }
+  // MULTI-AI (Fase 2): mostra no chat quais provedores estão
+  // conectados de verdade, e alimenta a sugestão do OPTIMIZER.
+  var linhaChat = document.getElementById("chatProvedores");
+  if (linhaChat){
+    var conectados = reais.filter(function(p){ return p.configurado && p.conectado; }).map(function(p){ return p.nome; });
+    var indisponiveis = reais.filter(function(p){ return !(p.configurado && p.conectado); }).map(function(p){ return p.nome + " (" + p.estado + ")"; });
+    linhaChat.textContent = (conectados.length ? "Conectados agora: " + conectados.join(", ") + ". " : "Nenhum provedor conectado agora. ") + (indisponiveis.length ? "Indisponíveis: " + indisponiveis.join(", ") + "." : "");
+  }
+  atualizarSugestao(dados ? dados.provedores : null);
 }
 
 // ================= Chat + NEXA BRAIN v1 =================
@@ -487,6 +577,14 @@ function atualizarContador(){
   var lista = carregarHistorico();
   var hoje = lista.filter(function(m){ return m.papel === "eu" && m.data === hojeSP(); }).length;
   document.getElementById("contadorDia").textContent = "Perguntas hoje (neste navegador): " + hoje + " de 10 do plano Free.";
+  // OPTIMIZER: resumo do uso do dia no próprio chat.
+  var uso = carregarUso();
+  var el = document.getElementById("usoDiaChat");
+  if (el){
+    el.textContent = uso.perguntas > 0
+      ? "Uso hoje: " + uso.perguntas + (uso.perguntas === 1 ? " pergunta" : " perguntas") + " · ~" + uso.tokensTotal + " tokens (estimativa)."
+      : "";
+  }
 }
 
 async function enviarMensagem(){
@@ -499,6 +597,9 @@ async function enviarMensagem(){
   }
   var tarefa = document.getElementById("selTarefa").value;
   var modelo = document.getElementById("selModelo").value;
+  // MEMORY (Fase 2): só envia os itens salvos se a memória
+  // estiver ligada. O usuário vê isso no aviso acima do chat.
+  var memoria = memoriaAtiva() ? carregarMemoria() : [];
   campo.value = "";
   var btn = document.getElementById("btnEnviar");
   btn.disabled = true;
@@ -512,7 +613,7 @@ async function enviarMensagem(){
     var r = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessao.access_token },
-      body: JSON.stringify({ mensagem: texto, tarefa: tarefa, modelo: modelo })
+      body: JSON.stringify({ mensagem: texto, tarefa: tarefa, modelo: modelo, memoria: memoria })
     });
     var j = await r.json();
     if (!r.ok){
@@ -526,10 +627,14 @@ async function enviarMensagem(){
       var nomesTarefa = { pergunta: "pergunta", texto: "texto", codigo: "código", ideia: "ideia" };
       var nomesProvedor = { gemini: "Gemini", groq: "Groq", huggingface: "Hugging Face" };
       var meta = "Respondido por " + (nomesProvedor[j.provedor] || j.provedor) + " · modelo " + j.modelo + " · tarefa: " + (nomesTarefa[j.tarefa] || j.tarefa);
+      if (j.memoriaUsada) meta += " · memória usada (" + j.itensMemoria + (j.itensMemoria === 1 ? " item)" : " itens)");
+      if (j.tokensEstimados) meta += " · ~" + j.tokensEstimados.total + " tokens (estimativa)";
       var lista2 = carregarHistorico();
       lista2.push({ papel: "ia", texto: j.resposta, meta: meta, data: hojeSP() });
       salvarHistorico(lista2);
       adicionarMsg("ia", j.resposta, meta, false);
+      // OPTIMIZER (Fase 2): registra o uso do dia neste navegador.
+      if (j.tokensEstimados) registrarUso(j.provedor, j.tokensEstimados.total);
     }
   }catch(e){
     adicionarMsg("erro", "Erro de rede ao falar com a NEXA AI. Tente novamente.", "", false);
@@ -540,6 +645,241 @@ async function enviarMensagem(){
 document.getElementById("entradaChat").addEventListener("keydown", function(e){
   if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviarMensagem(); }
 });
+
+// ================= MEMORY (Fase 2) =================
+// Memória controlada pelo usuário: só o que ele mesmo escreve
+// é salvo, só neste navegador (localStorage), e só é enviado
+// ao chat quando ele liga a chave. Nada de memória implícita.
+function chaveMemoria(){
+  var u = (sessao && sessao.user && sessao.user.email) || "anonimo";
+  return "nexa_memoria_" + u;
+}
+function carregarMemoria(){
+  try{
+    var lista = JSON.parse(localStorage.getItem(chaveMemoria()) || "[]");
+    return Array.isArray(lista) ? lista.filter(function(i){ return typeof i === "string"; }) : [];
+  }catch(e){ return []; }
+}
+function salvarMemoria(lista){
+  try{ localStorage.setItem(chaveMemoria(), JSON.stringify(lista.slice(0, 10))); }catch(e){}
+}
+function memoriaAtiva(){
+  try{ return localStorage.getItem("nexa_memoria_ligada") === "1"; }catch(e){ return false; }
+}
+function alternarMemoria(){
+  var ligada = document.getElementById("memoriaLigada").checked;
+  try{ localStorage.setItem("nexa_memoria_ligada", ligada ? "1" : "0"); }catch(e){}
+  renderizarMemoria();
+  atualizarAvisoMemoriaChat();
+}
+function adicionarMemoria(){
+  var campo = document.getElementById("entradaMemoria");
+  var texto = campo.value.trim().slice(0, 200);
+  if (!texto) return;
+  var lista = carregarMemoria();
+  if (lista.length >= 10){ alert("A memória guarda até 10 itens. Apague um item para adicionar outro."); return; }
+  lista.push(texto);
+  salvarMemoria(lista);
+  campo.value = "";
+  // Ao salvar o primeiro item, a memória é ligada para o
+  // usuário ver o efeito — ele pode desligar quando quiser.
+  if (lista.length === 1){ try{ localStorage.setItem("nexa_memoria_ligada", "1"); }catch(e){} }
+  renderizarMemoria();
+  atualizarAvisoMemoriaChat();
+}
+function apagarMemoriaItem(indice){
+  var lista = carregarMemoria();
+  lista.splice(indice, 1);
+  salvarMemoria(lista);
+  renderizarMemoria();
+  atualizarAvisoMemoriaChat();
+}
+function apagarTodaMemoria(){
+  if (!confirm("Apagar todos os itens da memória? Isso não pode ser desfeito.")) return;
+  salvarMemoria([]);
+  renderizarMemoria();
+  atualizarAvisoMemoriaChat();
+}
+function renderizarMemoria(){
+  var lista = carregarMemoria();
+  var ligada = memoriaAtiva();
+  document.getElementById("memoriaLigada").checked = ligada;
+  document.getElementById("memoriaEstado").textContent = ligada
+    ? "A memória está LIGADA: " + lista.length + (lista.length === 1 ? " item será" : " itens serão") + " incluído(s) como contexto nas suas perguntas."
+    : "A memória está DESLIGADA: o chat não recebe os itens salvos.";
+  var caixa = document.getElementById("listaMemoria");
+  if (!lista.length){
+    caixa.innerHTML = '<p class="muted pequeno">Nenhum item salvo ainda.</p>';
+    return;
+  }
+  caixa.innerHTML = lista.map(function(item, i){
+    return '<div class="linha" style="justify-content:space-between;border-bottom:1px solid var(--borda);padding:6px 0"><span>' + esc(item) + '</span><button class="btn secundario" style="padding:6px 10px;font-size:13px" onclick="apagarMemoriaItem(' + i + ')">Apagar</button></div>';
+  }).join("");
+}
+function atualizarAvisoMemoriaChat(){
+  var aviso = document.getElementById("chatMemoriaAviso");
+  if (!aviso) return;
+  var lista = carregarMemoria();
+  if (memoriaAtiva() && lista.length){
+    aviso.style.display = "block";
+    aviso.textContent = "Memória ativa: " + lista.length + (lista.length === 1 ? " item" : " itens") + " salvo(s) por você será(ão) incluído(s) no contexto das suas perguntas. Desligue na aba Memória quando quiser.";
+  } else {
+    aviso.style.display = "none";
+  }
+}
+
+// ================= OPTIMIZER (Fase 2) =================
+// Registro local do uso do dia (neste navegador): perguntas e
+// tokens ESTIMADOS por provedor. A estimativa é por caracteres
+// (~4 caracteres por token) e é declarada como estimativa —
+// não é a contagem exata do provedor e não serve para cobrança.
+function chaveUso(){
+  var u = (sessao && sessao.user && sessao.user.email) || "anonimo";
+  return "nexa_uso_" + u;
+}
+function carregarUso(){
+  try{
+    var uso = JSON.parse(localStorage.getItem(chaveUso()) || "null");
+    if (uso && uso.data === hojeSP()) return uso;
+  }catch(e){}
+  return { data: hojeSP(), perguntas: 0, tokensTotal: 0, porProvedor: {} };
+}
+function salvarUso(uso){
+  try{ localStorage.setItem(chaveUso(), JSON.stringify(uso)); }catch(e){}
+}
+function registrarUso(provedor, tokens){
+  var uso = carregarUso();
+  uso.perguntas += 1;
+  uso.tokensTotal += tokens || 0;
+  if (!uso.porProvedor[provedor]) uso.porProvedor[provedor] = { perguntas: 0, tokens: 0 };
+  uso.porProvedor[provedor].perguntas += 1;
+  uso.porProvedor[provedor].tokens += tokens || 0;
+  salvarUso(uso);
+  atualizarContador();
+  renderizarUso();
+}
+function renderizarUso(){
+  var uso = carregarUso();
+  var resumo = document.getElementById("usoResumo");
+  var tabela = document.getElementById("usoTabela");
+  var corpo = document.getElementById("usoTabelaCorpo");
+  if (!resumo || !tabela || !corpo) return;
+  if (!uso.perguntas){
+    resumo.innerHTML = '<p class="muted">Nenhuma pergunta feita hoje neste navegador.</p>';
+    tabela.style.display = "none";
+    return;
+  }
+  resumo.innerHTML = "<p><strong>" + uso.perguntas + (uso.perguntas === 1 ? " pergunta" : " perguntas") + " hoje</strong> · ~<strong>" + uso.tokensTotal + " tokens (estimativa)</strong> · quota do plano Free: 10 perguntas/dia por conta.</p>";
+  var nomes = { gemini: "Gemini", groq: "Groq", huggingface: "Hugging Face" };
+  tabela.style.display = "";
+  corpo.innerHTML = Object.keys(uso.porProvedor).map(function(p){
+    var v = uso.porProvedor[p];
+    return "<tr><td>" + esc(nomes[p] || p) + "</td><td>" + v.perguntas + "</td><td>~" + v.tokens + "</td></tr>";
+  }).join("");
+}
+function atualizarSugestao(statusProvedores){
+  var el = document.getElementById("usoSugestao");
+  if (!el) return;
+  if (!statusProvedores){
+    el.textContent = "Não foi possível verificar os provedores agora.";
+    return;
+  }
+  var geminiOk = statusProvedores.some(function(p){ return p.id === "gemini" && p.configurado && p.conectado; });
+  var groqOk = statusProvedores.some(function(p){ return p.id === "groq" && p.configurado && p.conectado; });
+  if (geminiOk){
+    el.innerHTML = "<strong>Sugestão: use o modo Automático (Gemini primeiro).</strong> O Gemini está conectado e é gratuito — o modo automático só usa a Groq se o Gemini falhar. O Hugging Face não é uma opção gratuita: a conta gratuita dele não inclui créditos.";
+  } else if (groqOk){
+    el.innerHTML = "<strong>Sugestão: use a Groq.</strong> O Gemini não está conectado agora, e a Groq está conectada e é gratuita. O Hugging Face não é uma opção gratuita: a conta gratuita dele não inclui créditos.";
+  } else {
+    el.textContent = "Nenhum provedor gratuito está conectado agora. Verifique a aba Provedores.";
+  }
+}
+
+// ================= VERIFY (Fase 2) =================
+// Envia a mesma pergunta a 2 ou mais provedores (chamadas
+// reais) e mostra as respostas lado a lado com a avaliação.
+async function compararModelos(){
+  var campo = document.getElementById("entradaComparar");
+  var pergunta = campo.value.trim();
+  if (!pergunta){
+    document.getElementById("compararStatus").textContent = "Digite uma pergunta para comparar.";
+    return;
+  }
+  if (!sessao || !sessao.access_token){
+    document.getElementById("compararStatus").textContent = "Faça login para comparar modelos.";
+    return;
+  }
+  var provedores = [];
+  if (document.getElementById("cmpGemini").checked) provedores.push("gemini");
+  if (document.getElementById("cmpGroq").checked) provedores.push("groq");
+  if (document.getElementById("cmpHF").checked) provedores.push("huggingface");
+  if (provedores.length < 2){
+    document.getElementById("compararStatus").textContent = "Escolha pelo menos 2 modelos para comparar.";
+    return;
+  }
+  var btn = document.getElementById("btnComparar");
+  btn.disabled = true;
+  btn.textContent = "Comparando...";
+  document.getElementById("compararStatus").textContent = "Perguntando aos " + provedores.length + " modelos...";
+  document.getElementById("compararResultado").innerHTML = "";
+  try{
+    var r = await fetch("/api/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + sessao.access_token },
+      body: JSON.stringify({ pergunta: pergunta, provedores: provedores })
+    });
+    var j = await r.json();
+    if (!r.ok){
+      if (r.status === 401){ limparSessao(); atualizarInterfaceConta(); }
+      document.getElementById("compararResultado").innerHTML = '<div class="alerta vermelho">' + esc(j.error || "Não foi possível comparar agora.") + '</div>';
+    } else {
+      renderizarComparacao(j);
+      // OPTIMIZER: registra o uso (1 pergunta por provedor
+      // consultado, com os tokens estimados de cada um).
+      (j.resultados || []).forEach(function(res){
+        if (res.respondeu) registrarUso(res.provedor, res.tokensEstimados ? res.tokensEstimados.pergunta + res.tokensEstimados.resposta : 0);
+      });
+    }
+  }catch(e){
+    document.getElementById("compararResultado").innerHTML = '<div class="alerta vermelho">Erro de rede ao comparar os modelos. Tente novamente.</div>';
+  }
+  document.getElementById("compararStatus").textContent = "";
+  btn.disabled = false;
+  btn.textContent = "Comparar respostas";
+}
+function renderizarComparacao(j){
+  var caixa = document.getElementById("compararResultado");
+  var nomes = { gemini: "Gemini", groq: "Groq", huggingface: "Hugging Face" };
+  var html = '<div class="grade">';
+  j.resultados.forEach(function(res){
+    html += '<div class="card"><h3>' + esc(nomes[res.provedor] || res.provedor) + '</h3>';
+    html += '<p><span class="etiqueta ' + (res.respondeu ? "verde" : "vermelho") + '">' + (res.respondeu ? "respondeu" : "não respondeu") + '</span></p>';
+    html += '<p class="pequeno muted">Modelo: ' + esc(res.modelo || "—") + '</p>';
+    if (res.respondeu){
+      html += '<div>' + esc(res.texto).replace(/\n/g, "<br>") + '</div>';
+      html += '<p class="pequeno muted">Tempo: ' + res.tempoMs + ' ms · ' + res.palavras + ' palavras · ' + res.caracteres + ' caracteres · ~' + (res.tokensEstimados ? res.tokensEstimados.pergunta + res.tokensEstimados.resposta : 0) + ' tokens (estimativa)</p>';
+      if (res.aderencia){
+        html += '<p class="pequeno muted">Aderência à pergunta: ' + res.aderencia.encontradas + ' de ' + res.aderencia.palavrasChave + ' palavras relevantes (' + Math.round(res.aderencia.aderencia * 100) + '%).</p>';
+      }
+    } else {
+      html += '<div class="alerta amarelo">' + esc(res.erro || "O provedor não respondeu.") + '</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  if (j.avaliacao){
+    html += '<div class="card"><h3>Avaliação</h3><p class="pequeno muted">' + esc(j.avaliacao.metodo) + '</p>';
+    html += '<table><thead><tr><th>Critério</th><th>Resultado</th></tr></thead><tbody>';
+    html += '<tr><td>Provedores que responderam</td><td>' + j.avaliacao.provedoresRespondidos + ' de ' + j.avaliacao.provedoresPedidos + '</td></tr>';
+    if (j.avaliacao.maisRapido) html += '<tr><td>Mais rápido</td><td>' + esc(nomes[j.avaliacao.maisRapido] || j.avaliacao.maisRapido) + '</td></tr>';
+    if (j.avaliacao.maisCompleta) html += '<tr><td>Resposta mais longa</td><td>' + esc(nomes[j.avaliacao.maisCompleta] || j.avaliacao.maisCompleta) + '</td></tr>';
+    if (j.avaliacao.maiorAderencia) html += '<tr><td>Maior aderência à pergunta</td><td>' + esc(nomes[j.avaliacao.maiorAderencia] || j.avaliacao.maiorAderencia) + '</td></tr>';
+    html += '</tbody></table>';
+    if (j.uso) html += '<p class="pequeno muted">Esta comparação consumiu ' + j.uso.perguntasConsumidas + (j.uso.perguntasConsumidas === 1 ? " pergunta" : " perguntas") + ' da quota diária do plano Free · ~' + j.uso.tokensEstimadosTotal + ' tokens (estimativa).</p>';
+    html += '</div>';
+  }
+  caixa.innerHTML = html;
+}
 
 // ================= Interface da conta / admin =================
 async function atualizarInterfaceConta(){
@@ -555,12 +895,17 @@ async function atualizarInterfaceConta(){
   document.getElementById("contaForm").style.display = logado ? "none" : "block";
   document.getElementById("chatBloqueado").style.display = logado ? "none" : "block";
   document.getElementById("chatArea").style.display = logado ? "block" : "none";
+  document.getElementById("compararBloqueado").style.display = logado ? "none" : "block";
+  document.getElementById("compararArea").style.display = logado ? "block" : "none";
   document.getElementById("adminBloqueado").style.display = logado ? "none" : "block";
   document.getElementById("adminArea").style.display = logado ? "block" : "none";
   if (logado){
     if (usuario && usuario.email) document.getElementById("emailLogado").textContent = usuario.email;
     else if (sessao.user && sessao.user.email) document.getElementById("emailLogado").textContent = sessao.user.email;
     renderizarHistorico();
+    renderizarMemoria();
+    atualizarAvisoMemoriaChat();
+    renderizarUso();
     atualizarAdmin();
   }
 }
@@ -568,7 +913,8 @@ function atualizarAdmin(){
   if (!sessao || !sessao.access_token) return;
   var lista = carregarHistorico();
   var hoje = lista.filter(function(m){ return m.papel === "eu" && m.data === hojeSP(); }).length;
-  document.getElementById("adminUso").textContent = "Perguntas hoje (neste navegador): " + hoje + " de 10 do plano Free. Mensagens no histórico local: " + lista.length + ".";
+  var uso = carregarUso();
+  document.getElementById("adminUso").textContent = "Perguntas hoje (neste navegador): " + hoje + " de 10 do plano Free. Mensagens no histórico local: " + lista.length + ". Uso registrado (OPTIMIZER): " + uso.perguntas + (uso.perguntas === 1 ? " pergunta" : " perguntas") + " · ~" + uso.tokensTotal + " tokens (estimativa). Itens de memória salvos: " + carregarMemoria().length + ".";
 }
 
 // ================= Inicialização =================
